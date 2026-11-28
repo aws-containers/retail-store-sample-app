@@ -1,180 +1,322 @@
-![Banner](./docs/images/banner.png)
+![Banner](./docs/images/Cyber-Office-AWS-to-Cloud-Security.png)
 
-<div align="center">
-  <div align="center">
+# Disposable Cloud-Native Infrastructure for End-to-End Security Scenarios
 
-[![Stars](https://img.shields.io/github/stars/aws-containers/retail-store-sample-app)](Stars)
-![GitHub License](https://img.shields.io/github/license/aws-containers/retail-store-sample-app?color=green)
-![Dynamic JSON Badge](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Faws-containers%2Fretail-store-sample-app%2Frefs%2Fheads%2Fmain%2F.release-please-manifest.json&query=%24%5B%22.%22%5D&label=release)
-![GitHub Release Date](https://img.shields.io/github/release-date/aws-containers/retail-store-sample-app)
+This project builds upon the [AWS Retail Store Sample App](https://github.com/aws-containers/retail-store-sample-app).
 
-  </div>
+A reusable cloud-native engineering project designed to provision, deploy, secure, observe and destroy application environments for practical cybersecurity experimentation and validation.
 
-  <strong>
-  <h2>AWS Containers Retail Sample</h2>
-  </strong>
-</div>
+The project uses the AWS Retail Store Sample App as a reference microservices application and extends it with automated DevSecOps pipelines, Infrastructure as Code, GitOps delivery and end-to-end security scenarios.
 
-This is a sample application designed to illustrate various concepts related to containers on AWS. It presents a sample retail store application including a product catalog, shopping cart and checkout.
+> **Project status:** Active development. Target architecture and implementation decisions are documented progressively as capabilities are implemented and validated.
 
-It provides:
+## Objectives
 
-- A demo store-front application with themes, pages to show container and application topology information, generative AI chat bot and utility functions for experimentation and demos.
-- An optional distributed component architecture using various languages and frameworks
-- A variety of different persistence backends for the various components like MariaDB (or MySQL), DynamoDB and Redis
-- The ability to run in different container orchestration technologies like Docker Compose, Kubernetes etc.
-- Pre-built container images for both x86-64 and ARM64 CPU architectures
-- All components instrumented for Prometheus metrics and OpenTelemetry OTLP tracing
-- Support for Istio on Kubernetes
-- Load generator which exercises all of the infrastructure
+- Provision reproducible and disposable cloud-native infrastructure.
+- Implement an automated source-to-runtime DevSecOps lifecycle.
+- Integrate security controls throughout the software supply chain.
+- Deploy containerized microservices using Kubernetes and GitOps.
+- Provide realistic workloads for cloud security and runtime security experimentation.
+- Generate application activity and security telemetry for detection and response scenarios.
+- Minimize infrastructure costs through repeatable deployment and destruction.
+- Document architectural decisions, implementation procedures and validation results.
 
-See the [features documentation](./docs/features.md) for more information.
+## Target Architecture
 
-**This project is intended for educational purposes only and not for production use**
+The target architecture combines four complementary engineering domains:
 
-![Screenshot](/docs/images/screenshot.png)
+- **Application engineering:** Microservices, application builds, testing and containerization.
+- **DevSecOps:** Automated CI, security scanning, artifact management and GitOps delivery.
+- **Cloud infrastructure:** Terraform-managed AWS infrastructure and Amazon EKS.
+- **Security engineering:** Cloud security posture, workload protection, runtime security, detection and response.
 
-## Application Architecture
+```mermaid
+flowchart TD
+    DEV[Source Code] --> CI[GitHub Actions CI]
+    CI --> SEC[Security Validation]
+    SEC --> BUILD[Container Build]
+    BUILD --> SCAN[Image Scanning and SBOM]
+    SCAN --> ECR[Amazon ECR]
+    ECR --> GITOPS[GitOps Desired State]
+    GITOPS --> ARGO[Argo CD]
+    ARGO --> EKS[Amazon EKS]
 
-The application has been deliberately over-engineered to generate multiple de-coupled components. These components generally have different infrastructure dependencies, and may support multiple "backends" (example: Carts service supports MongoDB or DynamoDB).
+    TF[Terraform] --> EKS
+    TF --> AWS[AWS Infrastructure]
+    AWS --> EKS
 
-![Architecture](/docs/images/architecture.png)
+    USER[Application Users] --> ALB[Application Load Balancer]
+    ALB --> EKS
 
-| Component                  | Language | Container Image                                                             | Helm Chart                                                                        | Description                             |
-| -------------------------- | -------- | --------------------------------------------------------------------------- | --------------------------------------------------------------------------------- | --------------------------------------- |
-| [UI](./src/ui/)            | Java     | [Link](https://gallery.ecr.aws/aws-containers/retail-store-sample-ui)       | [Link](https://gallery.ecr.aws/aws-containers/retail-store-sample-ui-chart)       | Store user interface                    |
-| [Catalog](./src/catalog/)  | Go       | [Link](https://gallery.ecr.aws/aws-containers/retail-store-sample-catalog)  | [Link](https://gallery.ecr.aws/aws-containers/retail-store-sample-catalog-chart)  | Product catalog API                     |
-| [Cart](./src/cart/)        | Java     | [Link](https://gallery.ecr.aws/aws-containers/retail-store-sample-cart)     | [Link](https://gallery.ecr.aws/aws-containers/retail-store-sample-cart-chart)     | User shopping carts API                 |
-| [Orders](./src/orders)     | Java     | [Link](https://gallery.ecr.aws/aws-containers/retail-store-sample-orders)   | [Link](https://gallery.ecr.aws/aws-containers/retail-store-sample-orders-chart)   | User orders API                         |
-| [Checkout](./src/checkout) | Node     | [Link](https://gallery.ecr.aws/aws-containers/retail-store-sample-checkout) | [Link](https://gallery.ecr.aws/aws-containers/retail-store-sample-checkout-chart) | API to orchestrate the checkout process |
-
-## Quickstart
-
-The following sections provide quickstart instructions for various platforms.
-
-### Docker
-
-This deployment method will run the application as a single container on your local machine using `docker`.
-
-Pre-requisites:
-
-- Docker installed locally
-
-Run the container:
-
-```
-docker run -it --rm -p 8888:8080 public.ecr.aws/aws-containers/retail-store-sample-ui:1.0.0
+    EKS --> TELEMETRY[Security and Application Telemetry]
+    AWS --> TELEMETRY
+    TELEMETRY --> SOC[Security Monitoring and Response]
 ```
 
-Open the frontend in a browser window:
+This diagram represents the target architecture rather than the currently deployed environment.
 
+## Reference Application
+
+The project is based on the [AWS Retail Store Sample App](https://github.com/aws-containers/retail-store-sample-app), a distributed retail application designed to demonstrate containerized application architectures.
+
+![Retail Store Application](./docs/images/screenshot.png)
+
+### Application Architecture
+
+![Application Architecture](./docs/images/architecture.png)
+
+The application provides multiple independent microservices, heterogeneous technology stacks, persistence backends, application observability and load generation capabilities.
+
+| Component                               | Technology           | Description                    |
+| --------------------------------------- | -------------------- | ------------------------------ |
+| [UI](./src/ui/)                         | Java / Spring Boot   | Storefront user interface      |
+| [Catalog](./src/catalog/)               | Go                   | Product catalog API            |
+| [Cart](./src/cart/)                     | Java / Spring Boot   | Shopping cart API              |
+| [Orders](./src/orders/)                 | Java / Spring Boot   | Order management API           |
+| [Checkout](./src/checkout/)             | TypeScript / NestJS  | Checkout orchestration         |
+| [Load Generator](./src/load-generator/) | Load testing tooling | Application traffic generation |
+
+The application also provides:
+
+- Multiple persistence backend options.
+- Prometheus metrics and OpenTelemetry tracing.
+- Docker Compose and Kubernetes deployment capabilities.
+- Functional and end-to-end testing.
+- Distributed tracing and load testing.
+- Additional application features for experimentation.
+
+See the [application features documentation](./docs/features.md) for additional information.
+
+## Technology Stack
+
+| Domain                              | Technology                    |
+| ----------------------------------- | ----------------------------- |
+| Cloud provider                      | Amazon Web Services           |
+| Infrastructure as Code              | Terraform                     |
+| Container orchestration             | Amazon EKS / Kubernetes       |
+| Container runtime and builds        | Docker / Buildx               |
+| Build orchestration                 | Nx                            |
+| Continuous integration              | GitHub Actions                |
+| Container registry                  | Amazon ECR                    |
+| Continuous delivery                 | Argo CD                       |
+| Application packaging               | Helm                          |
+| Application ingress                 | AWS Load Balancer Controller  |
+| TLS                                 | AWS Certificate Manager       |
+| Cloud authentication                | GitHub Actions OIDC / AWS IAM |
+| Static application security testing | Semgrep                       |
+| Software composition analysis       | Trivy                         |
+| Secrets detection                   | Gitleaks                      |
+| Container vulnerability scanning    | Trivy                         |
+| Software component inventory        | CycloneDX SBOM                |
+| Application observability           | Prometheus / OpenTelemetry    |
+
+The technology stack includes both existing upstream capabilities and planned integrations.
+
+## DevSecOps Lifecycle
+
+The project follows a source-to-runtime security model.
+
+### Continuous Integration
+
+Pull requests automatically trigger incremental application validation using GitHub Actions and Nx.
+
+The CI architecture includes:
+
+- Semantic pull request validation.
+- Repository formatting and linting checks.
+- Application builds.
+- Unit and integration testing.
+- Container build validation.
+- Optional full application baseline validation.
+
+Dedicated security workflows will introduce:
+
+- Static Application Security Testing (SAST).
+- Software Composition Analysis (SCA).
+- Secrets detection.
+
+### Artifact Delivery
+
+The target artifact delivery pipeline will:
+
+1. Build container images from application source code.
+2. Scan container images for known vulnerabilities.
+3. Generate Software Bills of Materials (SBOMs).
+4. Publish validated images to private Amazon ECR repositories.
+5. Associate container images with their source Git commit.
+6. Update the GitOps desired state.
+
+### Continuous Deployment
+
+Argo CD will reconcile the desired application state with the workloads running on Amazon EKS.
+
+Application deployment will reuse existing Helm charts and introduce environment-specific configuration where required.
+
+## Disposable Infrastructure
+
+The infrastructure lifecycle is designed to support temporary security experimentation environments.
+
+The target lifecycle consists of:
+
+```mermaid
+flowchart LR
+    A[Provision] --> B[Deploy]
+    B --> C[Validate]
+    C --> D[Experiment]
+    D --> E[Destroy]
+    E -. Repeat .-> A
 ```
-http://localhost:8888
+
+The project will distinguish between persistent foundational resources and disposable workload infrastructure.
+
+| Persistent Foundation    | Disposable Environment             |
+| ------------------------ | ---------------------------------- |
+| Source code repositories | VPC and networking                 |
+| Terraform remote state   | Amazon EKS cluster                 |
+| GitHub OIDC federation   | Kubernetes worker nodes            |
+| ECR repositories         | Application workloads              |
+| DNS hosted zone          | Application load balancer          |
+| TLS certificate          | Application DNS record             |
+|                          | Environment-specific data services |
+
+Infrastructure destruction will account for Kubernetes-managed AWS resources and their dependencies to minimize orphaned resources and unnecessary cloud costs.
+
+## Security Scenarios
+
+The environment is intended to support practical security engineering scenarios across the application and infrastructure lifecycle.
+
+| Security Domain       | Example Scenarios                                                     |
+| --------------------- | --------------------------------------------------------------------- |
+| Application Security  | Source code vulnerabilities, dependency risks and exposed secrets     |
+| Software Supply Chain | Container vulnerabilities, SBOM analysis and artifact traceability    |
+| CSPM                  | Cloud infrastructure misconfigurations and security posture           |
+| CIEM                  | Excessive permissions and cloud identity risks                        |
+| Kubernetes Security   | Workload configuration, RBAC and network security                     |
+| CWPP                  | Container and workload protection                                     |
+| Runtime Security      | Process activity, network connections and anomalous workload behavior |
+| DSPM                  | Data exposure and sensitive data discovery                            |
+| SIEM / XDR            | Telemetry collection, detection, investigation and response           |
+| Security as Code      | Automated security validation and policy enforcement                  |
+
+Existing application functional tests, distributed tracing and load generation capabilities will be evaluated for generating realistic workload activity and security telemetry.
+
+Specific security scenarios and their validation procedures will be documented as they are implemented.
+
+## Repository Structure
+
+```text
+.
+├── .github/
+│   ├── actions/          # Reusable composite actions
+│   └── workflows/        # CI/CD workflows
+├── docs/
+│   ├── adr/              # Architecture Decision Records
+│   ├── images/           # Application diagrams and screenshots
+│   └── upstream/         # Original upstream documentation
+├── oss/                  # Open-source attribution tooling
+├── samples/              # Application sample data
+├── scripts/              # Automation and utility scripts
+├── src/                  # Application source code
+├── terraform/            # Infrastructure as Code
+├── nx.json               # Build and task orchestration
+└── README.md
 ```
 
-To stop the container in `docker` use Ctrl+C.
+The repository structure will evolve as infrastructure automation, security workflows and GitOps configuration are introduced.
 
-### Docker Compose
+## Engineering Approach
 
-This deployment method will run the application on your local machine using `docker-compose`.
+The project follows a progressive engineering methodology:
 
-Pre-requisites:
+**Retain → Adapt → Remove → Introduce → Document**
 
-- Docker installed locally
+Existing upstream capabilities are evaluated before introducing new implementation mechanisms.
 
-Download the latest Docker Compose file and use `docker compose` to run the application containers:
+Architectural decisions are documented through Architecture Decision Records (ADRs), while implementation procedures and validation results are recorded progressively.
 
-```
-wget https://github.com/aws-containers/retail-store-sample-app/releases/latest/download/docker-compose.yaml
+The guiding principle is:
 
-DB_PASSWORD='<some password>' docker compose --file docker-compose.yaml up
-```
+> Reuse application engineering. Build security engineering.
 
-Open the frontend in a browser window:
+## Implementation Status
 
-```
-http://localhost:8888
-```
+### Repository and Architecture
 
-To stop the containers in `docker compose` use Ctrl+C. To delete all the containers and related resources run:
+- [x] Establish upstream application baseline — v1.6.3.
+- [x] Review repository structure and existing engineering mechanisms.
+- [x] Define architectural decisions.
+- [x] Remove upstream release automation.
+- [x] Adapt end-to-end testing execution strategy.
 
-```
-docker compose -f docker-compose.yaml down
-```
+### Continuous Integration
 
-### Kubernetes
+- [x] Validate local dependency installation.
+- [x] Validate Nx project discovery and effective targets.
+- [x] Adapt automatic pull request validation.
+- [x] Introduce optional full application validation.
+- [ ] Validate GitHub Actions execution.
+- [ ] Validate full application builds and tests.
+- [ ] Validate container builds.
 
-This deployment method will run the application in an existing Kubernetes cluster.
+### Software Supply Chain Security
 
-Pre-requisites:
+- [ ] Introduce SAST workflow.
+- [ ] Introduce SCA workflow.
+- [ ] Introduce secrets scanning workflow.
+- [ ] Introduce container vulnerability scanning.
+- [ ] Introduce SBOM generation.
+- [ ] Define security enforcement policies.
 
-- Kubernetes cluster
-- `kubectl` installed locally
+### Artifact Delivery
 
-Use `kubectl` to run the application:
+- [ ] Configure GitHub Actions OIDC federation with AWS.
+- [ ] Provision private ECR repositories.
+- [ ] Implement automated container publishing.
+- [ ] Implement immutable artifact traceability.
 
-```
-kubectl apply -f https://github.com/aws-containers/retail-store-sample-app/releases/latest/download/kubernetes.yaml
-kubectl wait --for=condition=available deployments --all
-```
+### Infrastructure and GitOps
 
-Get the URL for the frontend load balancer like so:
+- [ ] Establish Terraform foundational resources.
+- [ ] Provision AWS networking and Amazon EKS.
+- [ ] Deploy Argo CD.
+- [ ] Implement GitOps application delivery.
+- [ ] Configure application ingress and HTTPS.
+- [ ] Validate application deployment.
+- [ ] Automate environment deployment and destruction.
 
-```
-kubectl get svc ui
-```
+### Security Validation
 
-To remove the application use `kubectl` again:
+- [ ] Integrate cloud security monitoring.
+- [ ] Integrate workload and runtime security.
+- [ ] Integrate security telemetry and detection capabilities.
+- [ ] Implement and document end-to-end security scenarios.
 
-```
-kubectl delete -f https://github.com/aws-containers/retail-store-sample-app/releases/latest/download/kubernetes.yaml
-```
+## Architecture Decision Records
 
-### Terraform
+| ADR                                                                | Decision                                         | Status   |
+| ------------------------------------------------------------------ | ------------------------------------------------ | -------- |
+| [ADR-0001](./docs/adr/0001-reuse-upstream-ci.md)                   | Reuse upstream application and CI mechanisms     | Accepted |
+| [ADR-0002](./docs/adr/0002-continuous-integration-and-delivery.md) | Continuous Integration and Delivery Architecture | Accepted |
 
-The following options are available to deploy the application using Terraform:
+## Documentation
 
-| Name                                             | Description                                                                                                     |
-| ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
-| [Amazon EKS](./terraform/eks/default/)           | Deploys the application to Amazon EKS using other AWS services for dependencies, such as RDS, DynamoDB etc.     |
-| [Amazon EKS (Minimal)](./terraform/eks/minimal/) | Deploys the application to Amazon EKS using in-cluster dependencies instead of RDS, DynamoDB etc.               |
-| [Amazon ECS](./terraform/ecs/default/)           | Deploys the application to Amazon ECS using other AWS services for dependencies, such as RDS, DynamoDB etc.     |
-| [AWS App Runner](./terraform/apprunner/)         | Deploys the application to AWS App Runner using other AWS services for dependencies, such as RDS, DynamoDB etc. |
+- [Architecture Decision Records](./docs/adr/)
+- [Upstream Application Documentation](./docs/upstream/README.md)
+- [Application Features](./docs/features.md)
+- [Developer Guide](./DEVELOPER_GUIDE.md)
 
-## Security
+Deployment runbooks, security scenarios and validation procedures will be introduced progressively.
 
-See [CONTRIBUTING](CONTRIBUTING.md#security-issue-notifications) for more information.
+## Acknowledgements
+
+This project builds upon the [AWS Retail Store Sample App](https://github.com/aws-containers/retail-store-sample-app).
+
+The original application architecture, source code, testing mechanisms, Helm charts and associated engineering tooling provide the foundation for this security-focused project.
 
 ## License
 
-This project is licensed under the MIT-0 License.
+This project is licensed under the [MIT-0 License](./LICENSE).
 
-This package depends on and may incorporate or retrieve a number of third-party
-software packages (such as open source packages) at install-time or build-time
-or run-time ("External Dependencies"). The External Dependencies are subject to
-license terms that you must accept in order to use this package. If you do not
-accept all of the applicable license terms, you should not use this package. We
-recommend that you consult your company’s open source approval policy before
-proceeding.
+Original upstream licensing information and third-party dependency notices are preserved in the [upstream documentation](./docs/upstream/README.md) and associated attribution files.
 
-Provided below is a list of External Dependencies and the applicable license
-identification as indicated by the documentation associated with the External
-Dependencies as of Amazon's most recent review.
-
-THIS INFORMATION IS PROVIDED FOR CONVENIENCE ONLY. AMAZON DOES NOT PROMISE THAT
-THE LIST OR THE APPLICABLE TERMS AND CONDITIONS ARE COMPLETE, ACCURATE, OR
-UP-TO-DATE, AND AMAZON WILL HAVE NO LIABILITY FOR ANY INACCURACIES. YOU SHOULD
-CONSULT THE DOWNLOAD SITES FOR THE EXTERNAL DEPENDENCIES FOR THE MOST COMPLETE
-AND UP-TO-DATE LICENSING INFORMATION.
-
-YOUR USE OF THE EXTERNAL DEPENDENCIES IS AT YOUR SOLE RISK. IN NO EVENT WILL
-AMAZON BE LIABLE FOR ANY DAMAGES, INCLUDING WITHOUT LIMITATION ANY DIRECT,
-INDIRECT, CONSEQUENTIAL, SPECIAL, INCIDENTAL, OR PUNITIVE DAMAGES (INCLUDING
-FOR ANY LOSS OF GOODWILL, BUSINESS INTERRUPTION, LOST PROFITS OR DATA, OR
-COMPUTER FAILURE OR MALFUNCTION) ARISING FROM OR RELATING TO THE EXTERNAL
-DEPENDENCIES, HOWEVER CAUSED AND REGARDLESS OF THE THEORY OF LIABILITY, EVEN
-IF AMAZON HAS BEEN ADVISED OF THE POSSIBILITY OF SUCH DAMAGES. THESE LIMITATIONS
-AND DISCLAIMERS APPLY EXCEPT TO THE EXTENT PROHIBITED BY APPLICABLE LAW.
-
-MariaDB Community License - [LICENSE](https://mariadb.com/kb/en/mariadb-licenses/)
-MySQL Community Edition - [LICENSE](https://github.com/mysql/mysql-server/blob/8.0/LICENSE)
+**This project is intended for educational, research and security experimentation purposes only and is not intended for production use.**
