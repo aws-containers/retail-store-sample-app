@@ -1,0 +1,47 @@
+name: SAST
+
+on:
+  pull_request:
+    branches:
+      - main
+    types:
+      - opened
+      - synchronize
+      - reopened
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  semgrep:
+    name: Semgrep SAST
+    runs-on: ubuntu-latest
+
+    container:
+      image: semgrep/semgrep:1.130.0
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Run Semgrep
+        run: |
+          mkdir -p reports
+
+          semgrep scan \
+            --config p/default \
+            --config p/owasp-top-ten \
+            --metrics off \
+            --strict \
+            --json-output reports/semgrep.json \
+            --sarif-output reports/semgrep.sarif \
+            src/
+
+      - name: Upload SAST reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: semgrep-reports
+          path: reports/
+          retention-days: 30
