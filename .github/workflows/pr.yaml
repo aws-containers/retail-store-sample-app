@@ -8,14 +8,17 @@ on:
       - opened
       - edited
       - synchronize
+      - reopened
+  workflow_dispatch:
 
 permissions:
   contents: read
-  pull-requests: read      
+  pull-requests: read
 
 jobs:
   semanticpr:
     name: "Semantic Pull Request"
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - uses: amannn/action-semantic-pull-request@v5
@@ -24,17 +27,22 @@ jobs:
 
   hooks:
     name: "Hooks"
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - name: Check out code
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+
       - name: Setup Env
         uses: ./.github/actions/setup-env
+
       - name: Lint
+        env:
+          BASE_REF: ${{ github.base_ref }}
         run: |
-          git diff --name-only --diff-filter=d origin/${{ github.base_ref }}...HEAD | \
+          git diff --name-only --diff-filter=d "origin/${BASE_REF}...HEAD" | \
             yarn lefthook run pre-commit-ci --files-from-stdin
 
   test:
@@ -45,14 +53,30 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: "Setup Env"
+
+      - name: Setup Env
         uses: ./.github/actions/setup-env
+
       - name: Build
         run: |
-          yarn nx affected --targets=build --base origin/main --parallel 1
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            yarn nx run-many -t build --projects=tag:service --parallel=1
+          else
+            yarn nx affected -t build --base=origin/main --parallel=1
+          fi
+
       - name: Other tasks
         run: |
-          yarn nx affected --targets=lint,test:integration,test --base origin/main
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            yarn nx run-many -t lint,test:integration,test --projects=tag:service
+          else
+            yarn nx affected -t lint,test:integration,test --base=origin/main
+          fi
+
       - name: Containers
         run: |
-          yarn nx affected --targets=container --exclude='*,!tag:container' --base origin/main
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            yarn nx run-many -t container --projects=tag:service
+          else
+            yarn nx affected -t container --base=origin/main
+          fi
