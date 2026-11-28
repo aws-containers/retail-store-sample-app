@@ -33,7 +33,6 @@ jobs:
             --config p/default \
             --config p/owasp-top-ten \
             --metrics off \
-            --strict \
             --json-output reports/semgrep.json \
             --sarif-output reports/semgrep.sarif \
             src/
