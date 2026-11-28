@@ -40,7 +40,7 @@ spec:
       mountPath: /scripts
   initContainers:
   - name: setup
-    image: public.ecr.aws/aws-containers/retail-store-sample-utils:load-gen.1.2.1 <!-- x-release-please-version -->
+    image: public.ecr.aws/aws-containers/retail-store-sample-utils:load-gen.1.2.1
     command:
     - bash
     args:
