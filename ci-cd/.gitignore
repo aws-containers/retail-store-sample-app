@@ -1,0 +1,23 @@
+
+# Private SSH keys
+*.pem
+*.ppk
+
+# AWS credentials
+.aws/
+credentials
+config
+
+# Secrets and passwords
+.env
+.env.*
+*.secret
+secrets/
+
+# Jenkins secrets
+jenkins_home/secrets/
+initialAdminPassword
+
+# Temporary files
+*.log
+*.tmp
