@@ -1,5 +1,6 @@
 services:
   catalog:
+    image: malakrandji/retail-catalog:v1
     build:
       context: .
     hostname: catalog

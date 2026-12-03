@@ -7,6 +7,7 @@ services:
       - SERVER_TOMCAT_ACCESSLOG_ENABLED=true
       - RETAIL_UI_SEARCH_ENABLED=${SEARCH_ENABLED:-false}
     hostname: ui
+    image: malakrandji/retail-ui:v1
     build:
       context: .
     restart: always

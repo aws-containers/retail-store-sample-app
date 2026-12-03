@@ -1,5 +1,6 @@
 services:
   orders:
+    image: malakrandji/retail-orders:v1
     build:
       context: .
     hostname: orders
