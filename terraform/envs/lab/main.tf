@@ -9,3 +9,10 @@ provider "aws" {
 data "aws_iam_role" "lab_role" {
   name = "LabRole"
 }
+
+
+module "network" {
+  source       = "../../modules/network"
+  cluster_name = var.cluster_name
+  az_names     = var.az_names
+}
