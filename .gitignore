@@ -40,3 +40,15 @@ screenshots
 !.yarn/releases
 !.yarn/sdks
 !.yarn/versions
+
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan
+terraform.tfvars
+*.pem
+kubeconfig*
+.env
+.venv/
+__pycache__/
