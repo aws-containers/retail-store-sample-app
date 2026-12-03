@@ -58,3 +58,7 @@ Documentation is shared. Every member contributes to the README.
 3. Never commit AWS credentials, tokens, passwords, or private keys.
 4. Tag resources consistently.
 5. Verify resource cleanup at the end of each AWS session.
+
+- **Kubernetes version:** 1.37 (STANDARD_SUPPORT as of 2026-12-03)
+
+- **Kubernetes version:** 1.37 (STANDARD_SUPPORT as of 2026-12-03)
