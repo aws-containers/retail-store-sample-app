@@ -16,3 +16,7 @@ module "network" {
   cluster_name = var.cluster_name
   az_names     = var.az_names
 }
+
+module "ecr" {
+  source = "../../modules/ecr"
+}
