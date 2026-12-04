@@ -37,3 +37,33 @@ output "asg_name" {
   description = "Auto Scaling Group name backing the EKS node group"
   value       = module.eks.asg_name
 }
+
+output "carts_table_name" {
+  description = "DynamoDB table name for shopping carts"
+  value       = module.data.carts_table_name
+}
+
+output "carts_table_arn" {
+  description = "DynamoDB table ARN for shopping carts"
+  value       = module.data.carts_table_arn
+}
+
+output "incidents_table_name" {
+  description = "DynamoDB table name for incidents"
+  value       = module.data.incidents_table_name
+}
+
+output "incidents_table_arn" {
+  description = "DynamoDB table ARN for incidents"
+  value       = module.data.incidents_table_arn
+}
+
+output "incident_bucket_name" {
+  description = "S3 bucket name for incident artifacts"
+  value       = module.data.incident_bucket_name
+}
+
+output "incident_bucket_arn" {
+  description = "S3 bucket ARN for incident artifacts"
+  value       = module.data.incident_bucket_arn
+}
