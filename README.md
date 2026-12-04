@@ -167,3 +167,17 @@ AND DISCLAIMERS APPLY EXCEPT TO THE EXTENT PROHIBITED BY APPLICABLE LAW.
 
 MariaDB Community License - [LICENSE](https://mariadb.com/kb/en/mariadb-licenses/)
 MySQL Community Edition - [LICENSE](https://github.com/mysql/mysql-server/blob/8.0/LICENSE)
+
+## Everyday Lab Workflow (`make up` / `make down`)
+
+1. **One-time per AWS Learner Lab account:**
+   
+   make bootstrap
+1. **One-time per AWS Learner Lab account:**
+  
+   make bootstrap
+2.Start of every 4-hour session (after refreshing ~/.aws/credentials):
+make up
+3. End of every session (at least 15 minutes before the lab timer expires):
+make down
+Warning: Always use make down instead of terraform destroy directly so Kubernetes LoadBalancer services and PVCs are deleted before the VPC is torn down.
