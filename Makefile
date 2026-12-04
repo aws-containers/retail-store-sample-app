@@ -10,15 +10,15 @@ bootstrap:
 init:
 	@ACCOUNT_ID=$$(aws sts get-caller-identity --query Account --output text); \
 	BUCKET="shopops-tfstate-$${ACCOUNT_ID}"; \
-	terraform -chdir=$(TF_DIR) init \
+	terraform -chdir=$(TF_DIR) init -reconfigure \
 		-backend-config="bucket=$${BUCKET}" \
 		-backend-config="key=lab/terraform.tfstate" \
 		-backend-config="region=$(REGION)" \
 		-backend-config="dynamodb_table=$(LOCK_TABLE)"
 
-# Stubs - owner A replaces these in S1-M06
+# Stubs - owner A replaces these in S2-M07
 up:
-	@echo 'TODO S1-M06: terraform apply + kubeconfig + ingress + gp3'
+	@echo 'TODO S2-M07: terraform apply + kubeconfig + ingress + gp3'
 
 down:
-	@echo 'TODO S1-M06: delete LBs/PVCs, terraform destroy, verify clean'
+	@echo 'TODO S2-M07: delete LBs/PVCs, terraform destroy, verify clean'
