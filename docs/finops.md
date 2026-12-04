@@ -68,13 +68,17 @@ Before:
 
 During:
 4. `make up` (cluster creation takes 10-15 minutes: prepare the next task meanwhile).
+   First time in a new account: run `make bootstrap` once before `make up`
+   (it creates your own state bucket and lock table; it is safe to re-run).
+   `make up` runs terraform, configures kubectl, waits for 2 Ready nodes and applies the gp3 StorageClass.
 5. Work on the planned issues. Commit often.
 6. Every hour, check `kubectl top nodes` and the budget meter.
 
 After (at least 15 minutes before the timer ends):
 7. Evidence first: take screenshots, export dashboards, commit your work.
 8. `make down`.
-9. Run the verification commands (section 5) and confirm they are all empty.
+9. Read the verification report printed by `make down`: every line must say OK and the last line must say CLEAN.
+   If it says CLEANUP INCOMPLETE, fix the lines marked LEFT and run `make down` again (it is safe to re-run).
 10. Check the budget meter again and post it in the team chat.
 
 ## 5. Cleanup order and verification
@@ -91,6 +95,17 @@ cd terraform/envs/lab && terraform destroy -auto-approve
 
 `make down` runs this for you through `scripts/cleanup.sh` (issue S2-M07).
 
+Never run `terraform destroy` directly. If a LoadBalancer Service still exists, its network interfaces stay in the VPC and the destroy hangs.
+
+What `scripts/cleanup.sh` does, in order:
+1. Checks the AWS credentials (stops with a message if they expired).
+2. If the cluster exists and kubectl can reach it: deletes the Services in `retail` and any other LoadBalancer Service, runs `helm uninstall monitoring` (ignored if absent), deletes the PVCs in `monitoring` and `retail`. If the cluster does not exist or is unreachable, this step is skipped with a warning.
+3. Waits until no load balancer remains (up to 10 min) and until the EBS volumes of deleted PVCs are gone (up to 5 min).
+4. Runs `terraform destroy`.
+5. Prints the verification report (below) and exits with an error if anything is left.
+
+It is safe to run on an already-clean account.
+
 Verification (every command must return an empty result):
 
 ```bash
@@ -99,9 +114,11 @@ aws elb describe-load-balancers --query 'LoadBalancerDescriptions[].LoadBalancer
 aws elbv2 describe-load-balancers --query 'LoadBalancers[].LoadBalancerName'
 aws ec2 describe-instances --filters Name=instance-state-name,Values=running,pending --query 'Reservations[].Instances[].InstanceId'
 aws ec2 describe-volumes --filters Name=status,Values=available --query 'Volumes[].VolumeId'
-aws ec2 describe-nat-gateways --filter Name=state,Values=available --query 'NatGateways[].NatGatewayId'
+aws ec2 describe-nat-gateways --filter Name=state,Values=available,pending --query 'NatGateways[].NatGatewayId'
 aws ecr describe-repositories --query 'repositories[].repositoryName'
 ```
+
+`make down` also checks that the `shopops-carts` / `shopops-incidents` DynamoDB tables and the `shopops-incidents-<account_id>` bucket are gone.
 
 Left on purpose: the Terraform state bucket and the lock table (a few cents). Delete them only at the very end of the course.
 
@@ -127,6 +144,14 @@ Issue S1-M02 asks for a $10 AWS Budget with an email alert.
 - [ ] Budget meter checked and posted
 - [ ] Goal for this session written down
 - [ ] Evidence (screenshots, exports) committed before cleanup
-- [ ] `make down` done
+- [ ] `make down` ends with CLEAN
 - [ ] Verification commands all empty
 - [ ] Budget meter checked again and posted
+
+## 9. Known Learner Lab limits (and what we did about them)
+
+- **S3 buckets are created with the AWS CLI, not `aws_s3_bucket`.** The Learner Lab policy denies `s3:GetBucketObjectLockConfiguration`, which the Terraform AWS provider (5.x) reads after creating a bucket, so `aws_s3_bucket` always fails. The incident bucket uses `terraform_data` with `aws s3api` (create, block public access) and `aws s3 rb --force` on destroy. Ask before adding another bucket.
+- **EBS CSI uses the node role (no IRSA).** If a PVC stays Pending, run `kubectl describe pvc` and `kubectl logs -n kube-system deploy/ebs-csi-controller -c ebs-plugin`, and report it on the issue. Credential errors there point to the node metadata hop limit (it needs to be 2).
+- **Stale console tab:** a `voc-cancel-cred` explicit deny in the console means an old tab. Open a fresh console from the lab page and check the CLI with `aws eks list-clusters`.
+- **ECR repositories are deleted on `make down`** (with their images). Jenkins pushes them again next session.
+- **Terraform state is per account.** Each member runs `make bootstrap` once in their own account.
