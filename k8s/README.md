@@ -37,3 +37,18 @@
 ## Checks
 - `kubectl kustomize k8s/ | grep -c 'namespace: retail'` returns 33, one per namespaced object.
 - No hardcoded reference to the `default` namespace in the rendered output (the only match is `RETAIL_UI_THEME: default`, a theme name).
+
+## Deploy and open the store (S3-M02)
+- Deploy: `kubectl apply -k k8s/`
+- Wait: `kubectl wait --for=condition=available deployments --all -n retail --timeout=300s`
+- Store URL (changes every session): `kubectl get svc ui -n retail -o jsonpath='{.status.loadBalancer.ingress[0].hostname}'` then open it with `http://`. EXTERNAL-IP stays `<pending>` for 2-5 minutes while AWS creates the load balancer.
+
+## Node capacity with the upstream defaults (store idle)
+| Node | CPU | Memory |
+|---|---|---|
+| ip-10-0-1-147 (us-east-1a) | 115m (5%) | 1839Mi (55%) |
+| ip-10-0-2-252 (us-east-1b) | 91m (4%) | 1525Mi (46%) |
+
+- All 10 pods Running and Ready, 5 on each node, none Pending.
+- `carts` and `catalog` restarted once at startup, then stayed stable.
+- Headroom is about 45-54% memory per node. Measured without load: re-check when Prometheus and Grafana are added (S5).
