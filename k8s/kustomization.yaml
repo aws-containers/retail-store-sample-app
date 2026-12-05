@@ -1,0 +1,4 @@
+namespace: retail
+resources:
+  - namespace.yaml
+  - base/upstream-kubernetes.yaml
