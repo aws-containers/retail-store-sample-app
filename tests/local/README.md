@@ -24,26 +24,4 @@ bash tests/kubernetes/check.sh
 
 Creates a disposable loopback-only k3s cluster with a separate temporary kubeconfig. Checks both launch modes, PostgreSQL/DB O11y, app signals, cluster inventory, kubelet cAdvisor, Linux node metrics and Kubernetes events. Also checks ingestion-token rotation, retarget protection, namespace ingress isolation, external-Secret preservation, shared-monitoring teardown and partial-install cleanup. The cluster, temporary credentials and test images are removed on exit. Your normal Kubernetes context is unchanged.
 
-## Deliberate Java regression
-
-```sh
-python3 scripts/prepare-orders-regression.py --output /tmp/grot-bad-orders
-# The destination must not already exist.
-docker build -t grot-orders:regression /tmp/grot-bad-orders/src/orders
-```
-
-The exported source assumes numeric SKUs, causing UUID product IDs to throw `NumberFormatException` before persistence. The working tree remains unchanged. Use this image only in an isolated demo; never merge the fixture into the healthy branch.
-
-With a healthy local test stack running:
-
-```sh
-GROT_ORDERS_IMAGE=grot-orders:regression docker compose -f tests/local/compose.yaml up -d --no-build --wait orders
-docker compose -f tests/local/compose.yaml run --rm k6
-# Expect shopping failures and Orders error spans.
-
-# Restore the healthy image and expect shopping to pass.
-docker compose -f tests/local/compose.yaml up -d --no-build --wait orders
-docker compose -f tests/local/compose.yaml run --rm k6
-```
-
 For Grafana Cloud query checks, use the [deployment verification commands](../../deploy/README.md#verification-and-limits).
