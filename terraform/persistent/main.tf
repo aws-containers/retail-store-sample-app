@@ -58,13 +58,9 @@ resource "aws_dynamodb_table" "incidents" {
 }
 
 # Private, encrypted bucket for JSON incident reports
-resource "aws_s3_bucket" "reports" {
-  bucket        = local.bucket
-  force_destroy = true
-}
-
+# Private, encrypted bucket for JSON incident reports
 resource "aws_s3_bucket_public_access_block" "reports" {
-  bucket                  = aws_s3_bucket.reports.id
+  bucket                  = local.bucket
   block_public_acls       = true
   block_public_policy     = true
   ignore_public_acls      = true
@@ -72,7 +68,7 @@ resource "aws_s3_bucket_public_access_block" "reports" {
 }
 
 resource "aws_s3_bucket_server_side_encryption_configuration" "reports" {
-  bucket = aws_s3_bucket.reports.id
+  bucket = local.bucket
 
   rule {
     apply_server_side_encryption_by_default {
@@ -80,6 +76,9 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "reports" {
     }
   }
 }
+
+
+
 
 # Topic that CloudWatch alarms publish to
 resource "aws_sns_topic" "alerts" {
@@ -105,7 +104,7 @@ resource "aws_lambda_function" "incident" {
   environment {
     variables = {
       INCIDENTS_TABLE = aws_dynamodb_table.incidents.name
-      REPORT_BUCKET   = aws_s3_bucket.reports.bucket
+      REPORT_BUCKET   = local.bucket
     }
   }
 }

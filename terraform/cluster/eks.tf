@@ -6,7 +6,7 @@ data "aws_iam_role" "lab" {
 resource "aws_eks_cluster" "this" {
   name     = var.cluster_name
   role_arn = data.aws_iam_role.lab.arn
-  version  = var.k8s_version
+  version  = "1.36"
 
   vpc_config {
     subnet_ids              = aws_subnet.public[*].id
@@ -15,7 +15,8 @@ resource "aws_eks_cluster" "this" {
   }
 
   access_config {
-    authentication_mode = "CONFIG_MAP"
+    authentication_mode                         = "CONFIG_MAP"
+    bootstrap_cluster_creator_admin_permissions = true
   }
 }
 
