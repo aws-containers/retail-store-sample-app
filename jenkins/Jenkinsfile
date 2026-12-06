@@ -1,0 +1,20 @@
+pipeline {
+    agent any
+    environment { IMAGE = 'shopops-ui' }
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+                script { env.GIT_SHA = sh(script: 'git rev-parse --short HEAD', returnStdout: true).trim() }
+            }
+        }
+        stage('Build') {
+            steps { sh 'docker build -t ${IMAGE}:${GIT_SHA} src/ui' }
+        }
+        stage('Trivy Scan') {
+            steps { sh 'docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:latest image --severity CRITICAL --ignore-unfixed --exit-code 1 --no-progress ${IMAGE}:${GIT_SHA}' }
+            // Push to ECR and Deploy to EKS: added in session S3, disabled for now
+        }
+    }
+    post { always { cleanWs() } }
+}
