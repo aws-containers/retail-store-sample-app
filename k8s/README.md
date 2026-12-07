@@ -53,6 +53,13 @@
 - `carts` and `catalog` restarted once at startup, then stayed stable.
 - Headroom is about 45-54% memory per node. Measured without load: re-check when Prometheus and Grafana are added (S5).
 
+## Smoke test (S3-M05)
+
+- Run: `bash scripts/smoke_test.sh` (exit code 0 = PASS, 1 = FAIL).
+- Checks: all pods in `retail` are Running and Ready; the home page and `/catalog` return 200 through the `ui` load balancer; the DynamoDB table `shopops-carts` is ACTIVE.
+- Healthy cluster: `SMOKE TEST: PASS`.
+- After `kubectl scale deploy ui -n retail --replicas=0`: `SMOKE TEST: FAIL`. Restore with `--replicas=1`.
+- After restoring `ui`, the load balancer can take about a minute to serve again: the test may stay FAIL until then.
 ## Probes and resources (S3-M04)
 
 | Service | Liveness probe | Readiness probe | CPU request | Memory request | CPU limit | Memory limit |
