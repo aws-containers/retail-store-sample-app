@@ -60,3 +60,16 @@
 - Healthy cluster: `SMOKE TEST: PASS`.
 - After `kubectl scale deploy ui -n retail --replicas=0`: `SMOKE TEST: FAIL`. Restore with `--replicas=1`.
 - After restoring `ui`, the load balancer can take about a minute to serve again: the test may stay FAIL until then.
+## Probes and resources (S3-M04)
+
+| Service | Liveness probe | Readiness probe | CPU request | Memory request | CPU limit | Memory limit |
+|---|---|---|---|---|---|---|
+| carts | /actuator/health/liveness | /actuator/health/readiness | 256m | 512Mi | none | 512Mi |
+| catalog | /health | /health | 256m | 256Mi | none | 256Mi |
+| checkout | /health | /health | 128m | 256Mi | none | 256Mi |
+| orders | /actuator/health/liveness | /actuator/health/readiness | 256m | 512Mi | none | 512Mi |
+| ui | /actuator/health/liveness | /actuator/health/readiness | 200m | 512Mi | none | 512Mi |
+
+- Checked on the cluster: the 5 application services have both probes; `carts-dynamodb` and `checkout-redis` (supporting services) have none.
+- All pods kept RESTARTS stable, so no probe kills a pod by mistake.
+- `kubectl top pods -n retail` (store idle): every pod uses 1-9m CPU, far below the requests.
