@@ -4,3 +4,4 @@ resources:
   - base/upstream-kubernetes.yaml
 patches:
   - path: patches/probes-resources.yaml
+  - path: patches/cart-dynamodb.yaml
