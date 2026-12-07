@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: carts
+data:
+  RETAIL_CART_PERSISTENCE_DYNAMODB_TABLE_NAME: shopops-carts
+  RETAIL_CART_PERSISTENCE_DYNAMODB_CREATE_TABLE: "false"
+  AWS_REGION: us-east-1
+  RETAIL_CART_PERSISTENCE_DYNAMODB_ENDPOINT: null
+  AWS_ACCESS_KEY_ID: null
+  AWS_SECRET_ACCESS_KEY: null
