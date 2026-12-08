@@ -23,6 +23,8 @@ prometheus:
               storage: 10Gi
 
 grafana:
+  deploymentStrategy:
+    type: Recreate
   persistence:
     enabled: true
     type: pvc
@@ -57,7 +59,7 @@ prometheusOperator:
       cpu: 200m
       memory: 256Mi
 
-kubeStateMetrics:
+kube-state-metrics:
   resources:
     requests:
       cpu: 50m
@@ -66,7 +68,7 @@ kubeStateMetrics:
       cpu: 100m
       memory: 128Mi
 
-nodeExporter:
+prometheus-node-exporter:
   resources:
     requests:
       cpu: 50m
@@ -74,3 +76,13 @@ nodeExporter:
     limits:
       cpu: 100m
       memory: 64Mi
+
+# Not scrapeable with the default setup on EKS
+kubeControllerManager:
+  enabled: false
+kubeScheduler:
+  enabled: false
+kubeEtcd:
+  enabled: false
+kubeProxy:
+  enabled: false

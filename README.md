@@ -184,22 +184,23 @@ Warning: Always use make down instead of terraform destroy directly so Kubernete
 
 
 
-## Observability Stack (`kube-prometheus-stack` — S5-M01)
+## Observability Stack (S5-M01)
 
-* **Pinned Helm Chart:** `prometheus-community/kube-prometheus-stack` version **`94.6.0`** (App Version `v0.95.2`)
-* **Install command (after `make up`):**
-  ```bash
-  helm repo add prometheus-community [https://prometheus-community.github.io/helm-charts](https://prometheus-community.github.io/helm-charts)
-  helm repo update
-  helm install monitoring prometheus-community/kube-prometheus-stack \
-    --version 94.6.0 \
-    -n monitoring \
-    --create-namespace \
-    -f helm-values/kube-prometheus-stack.yaml \
-    --set grafana.adminPassword='<YOUR_PASSWORD>'
+Chart `prometheus-community/kube-prometheus-stack`, pinned to `94.6.0`.
 
-    Local UI access:
+```bash
+helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
+helm repo update
+read -rsp "Grafana password: " GRAFANA_PASSWORD; echo
+helm upgrade --install monitoring prometheus-community/kube-prometheus-stack \
+  --version 94.6.0 -n monitoring --create-namespace \
+  -f helm-values/kube-prometheus-stack.yaml \
+  --set grafana.adminPassword="$GRAFANA_PASSWORD"
+```
 
-        Grafana: kubectl port-forward -n monitoring svc/monitoring-grafana 3000:80
+Local access (one terminal each):
 
-        Prometheus: kubectl port-forward -n monitoring svc/monitoring-kube-prometheus-prometheus 9090:9090
+```bash
+kubectl port-forward -n monitoring svc/monitoring-grafana 3000:80
+kubectl port-forward -n monitoring svc/monitoring-kube-prometheus-prometheus 9090:9090
+```
