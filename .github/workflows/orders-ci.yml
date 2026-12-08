@@ -1,0 +1,97 @@
+name: Orders CI
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'src/orders/**'
+      - '.github/workflows/orders-ci.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: orders-ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  orders-ci:
+    name: Orders Security and Build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Gitleaks secret scanning
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE:/repo:ro" \
+            -e GIT_CONFIG_COUNT=1 \
+            -e GIT_CONFIG_KEY_0=safe.directory \
+            -e GIT_CONFIG_VALUE_0=/repo \
+            ghcr.io/gitleaks/gitleaks:v8.30.0 \
+            git /repo \
+            --log-opts="$BASE_SHA..$HEAD_SHA" \
+            --redact \
+            --exit-code 1
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: src/orders/pom.xml
+
+      - name: Verify build environment
+        working-directory: src/orders
+        run: |
+          java -version
+          docker version
+          ./mvnw --version
+
+      - name: Run Maven tests
+        working-directory: src/orders
+        run: |
+          ./mvnw clean test -B
+
+      - name: Build Orders Docker image
+        working-directory: src/orders
+        run: |
+          docker build \
+            -t orders:${{ github.sha }} \
+            .
+
+      - name: Verify Docker image
+        run: |
+          docker image inspect \
+            orders:${{ github.sha }} \
+            --format='User={{.Config.User}} Ports={{json .Config.ExposedPorts}}'
+
+      - name: Trivy vulnerability scanning
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: image
+          image-ref: orders:${{ github.sha }}
+          scanners: vuln
+          format: table
+          severity: HIGH,CRITICAL
+          exit-code: '1'
+          ignore-unfixed: false
+          timeout: 15m
+
+      - name: CI validation successful
+        run: |
+          echo "Orders CI passed"
+          echo "Maven tests passed"
+          echo "Docker build successful"
+          echo "Security gate passed"
