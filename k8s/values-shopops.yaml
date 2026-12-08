@@ -1,0 +1,40 @@
+cart:
+  fullnameOverride: cart
+  app:
+    persistence:
+      provider: dynamodb
+      dynamodb:
+        tableName: shopops-carts
+        createTable: false
+  dynamodb:
+    create: false
+catalog:
+  fullnameOverride: catalog
+  app:
+    persistence:
+      provider: mysql
+  mysql:
+    create: true
+checkout:
+  fullnameOverride: checkout
+  app:
+    persistence:
+      provider: redis
+  redis:
+    create: true
+orders:
+  fullnameOverride: orders
+  app:
+    persistence:
+      provider: postgres
+    messaging:
+      provider: rabbitmq
+  postgresql:
+    create: true
+  rabbitmq:
+    create: true
+ui:
+  fullnameOverride: ui
+  service:
+    type: LoadBalancer
+    port: 80
