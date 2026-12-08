@@ -43,7 +43,7 @@ jobs:
             --exit-code 1
 
       - name: Setup Java 21
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '21'
@@ -55,7 +55,43 @@ jobs:
         run: |
           java -version
           docker version
-          ./mvnw --version
+          ls -l mvnw
+
+      - name: Initialize Maven Wrapper
+        working-directory: src/orders
+        env:
+          MVNW_VERBOSE: "true"
+        run: |
+          for attempt in 1 2 3
+          do
+            echo "Maven initialization attempt $attempt"
+
+            if timeout 120 ./mvnw --version; then
+              echo "Maven Wrapper initialized successfully"
+              exit 0
+            fi
+
+            echo "Checking Maven Central connectivity"
+
+            getent hosts repo.maven.apache.org || true
+
+            curl -sS \
+              --connect-timeout 10 \
+              --max-time 30 \
+              -o /dev/null \
+              -w "HTTP Status: %{http_code}\n" \
+              https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.1/apache-maven-3.9.1-bin.zip \
+              || true
+
+            if [ "$attempt" -lt 3 ]; then
+              DELAY=$((15 * 2 ** (attempt - 1)))
+              echo "Retrying after $DELAY seconds"
+              sleep "$DELAY"
+            fi
+          done
+
+          echo "::error::Maven Wrapper initialization failed"
+          exit 1
 
       - name: Run Maven tests
         working-directory: src/orders
