@@ -11,9 +11,9 @@
 /argocd/         @sarasansh0
 
 # C = Khadidja (Observability & Serverless)
-/helm-values/    @khadidjasg
-/lambda/         @khadidjasg
-/dashboards/     @khadidjasg
+/helm-values/    
+/lambda/         
+/dashboards/     
 
 # Shared conventions ownership
 /docs/conventions.md @ghadaDib04 @sarasansh0 @khadidjasg
