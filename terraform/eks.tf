@@ -51,9 +51,8 @@ resource "aws_eks_node_group" "workers" {
 }
 
 resource "aws_eks_addon" "ebs_csi" {
-  cluster_name             = aws_eks_cluster.shopops.name
-  addon_name               = "aws-ebs-csi-driver"
-  service_account_role_arn = data.aws_iam_role.lab.arn
+  cluster_name = aws_eks_cluster.shopops.name
+  addon_name   = "aws-ebs-csi-driver"
 
   depends_on = [aws_eks_node_group.workers]
 }

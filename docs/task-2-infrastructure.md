@@ -11,11 +11,18 @@ The cluster creator receives administrator access through EKS bootstrap
 permissions. The managed node group manages its own node authentication entry;
 the worker role is not also registered as a standard human access entry.
 
+The EBS CSI add-on uses the worker node instance role for its EC2 volume API
+calls because the Learner Lab `LabRole` has no OIDC or Pod Identity trust. The
+role's EBS actions were checked with IAM policy simulation. This lab-only
+fallback exposes the node role's permissions to pods that can access instance
+metadata; do not use this pattern for production.
+
 ## Prerequisites
 
 - Start the AWS Academy Learner Lab and configure its temporary AWS CLI profile.
 - Confirm the existing `LabRole` is intended for the EKS cluster, worker nodes,
-  and EBS CSI add-on. Do not create or modify IAM roles or policies.
+  and has the EBS volume permissions needed by the CSI add-on. Do not create
+  or modify IAM roles or policies.
 - Confirm the remote state bucket `shopops-tfstate-mnc-2026` and DynamoDB lock
   table `shopops-tf-locks` exist in `us-east-1`.
 - Set `eks_api_public_access_cidrs` to your public IPv4 address with `/32`.
