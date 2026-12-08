@@ -13,9 +13,11 @@ the worker role is not also registered as a standard human access entry.
 
 The EBS CSI add-on uses the worker node instance role for its EC2 volume API
 calls because the Learner Lab `LabRole` has no OIDC or Pod Identity trust. The
-role's EBS actions were checked with IAM policy simulation. This lab-only
-fallback exposes the node role's permissions to pods that can access instance
-metadata; do not use this pattern for production.
+role's EBS actions were checked with IAM policy simulation. A worker launch
+template sets the IMDSv2 hop limit to 2 so the CSI controller pods can retrieve
+the node role credentials. This lab-only fallback exposes the node role's
+permissions to pods that can access instance metadata; do not use this pattern
+for production.
 
 ## Prerequisites
 
