@@ -33,6 +33,11 @@ resource "aws_eks_node_group" "workers" {
   instance_types  = ["t3.medium"]
   ami_type        = "AL2023_x86_64_STANDARD"
 
+  launch_template {
+    id      = aws_launch_template.workers.id
+    version = aws_launch_template.workers.latest_version
+  }
+
   scaling_config {
     desired_size = 2
     min_size     = 2
@@ -50,29 +55,19 @@ resource "aws_eks_node_group" "workers" {
   }
 }
 
-resource "aws_eks_access_entry" "lab" {
-  cluster_name  = aws_eks_cluster.shopops.name
-  principal_arn = data.aws_iam_role.lab.arn
-  type          = "STANDARD"
-}
+resource "aws_launch_template" "workers" {
+  name_prefix = "shopops-workers-"
 
-resource "aws_eks_access_policy_association" "lab_retail_admin" {
-  cluster_name  = aws_eks_cluster.shopops.name
-  principal_arn = data.aws_iam_role.lab.arn
-  policy_arn    = "arn:aws:eks::aws:cluster-access-policy/AmazonEKSAdminPolicy"
-
-  access_scope {
-    type       = "namespace"
-    namespaces = ["retail"]
+  metadata_options {
+    http_endpoint               = "enabled"
+    http_tokens                 = "required"
+    http_put_response_hop_limit = 2
   }
-
-  depends_on = [aws_eks_access_entry.lab]
 }
 
 resource "aws_eks_addon" "ebs_csi" {
-  cluster_name             = aws_eks_cluster.shopops.name
-  addon_name               = "aws-ebs-csi-driver"
-  service_account_role_arn = data.aws_iam_role.lab.arn
+  cluster_name = aws_eks_cluster.shopops.name
+  addon_name   = "aws-ebs-csi-driver"
 
   depends_on = [aws_eks_node_group.workers]
 }
