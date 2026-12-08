@@ -7,6 +7,10 @@ subnets and an Internet Gateway, with no NAT Gateway.
 The project brief requests EKS 1.30, which is not available for new clusters.
 The configuration therefore uses EKS 1.35.
 
+The cluster creator receives administrator access through EKS bootstrap
+permissions. The managed node group manages its own node authentication entry;
+the worker role is not also registered as a standard human access entry.
+
 ## Prerequisites
 
 - Start the AWS Academy Learner Lab and configure its temporary AWS CLI profile.

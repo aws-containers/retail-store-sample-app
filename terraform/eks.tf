@@ -50,25 +50,6 @@ resource "aws_eks_node_group" "workers" {
   }
 }
 
-resource "aws_eks_access_entry" "lab" {
-  cluster_name  = aws_eks_cluster.shopops.name
-  principal_arn = data.aws_iam_role.lab.arn
-  type          = "STANDARD"
-}
-
-resource "aws_eks_access_policy_association" "lab_retail_admin" {
-  cluster_name  = aws_eks_cluster.shopops.name
-  principal_arn = data.aws_iam_role.lab.arn
-  policy_arn    = "arn:aws:eks::aws:cluster-access-policy/AmazonEKSAdminPolicy"
-
-  access_scope {
-    type       = "namespace"
-    namespaces = ["retail"]
-  }
-
-  depends_on = [aws_eks_access_entry.lab]
-}
-
 resource "aws_eks_addon" "ebs_csi" {
   cluster_name             = aws_eks_cluster.shopops.name
   addon_name               = "aws-ebs-csi-driver"
