@@ -4,6 +4,7 @@ on:
   pull_request:
     branches:
       - main
+      - develop
     paths:
       - 'src/orders/**'
       - '.github/workflows/orders-ci.yml'
