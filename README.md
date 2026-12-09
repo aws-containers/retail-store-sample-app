@@ -181,3 +181,25 @@ make up
 3. End of every session (at least 15 minutes before the lab timer expires):
 make down
 Warning: Always use make down instead of terraform destroy directly so Kubernetes LoadBalancer services and PVCs are deleted before the VPC is torn down.
+
+
+
+## Observability Stack (`kube-prometheus-stack` — S5-M01)
+
+* **Pinned Helm Chart:** `prometheus-community/kube-prometheus-stack` version **`94.6.0`** (App Version `v0.95.2`)
+* **Install command (after `make up`):**
+  ```bash
+  helm repo add prometheus-community [https://prometheus-community.github.io/helm-charts](https://prometheus-community.github.io/helm-charts)
+  helm repo update
+  helm install monitoring prometheus-community/kube-prometheus-stack \
+    --version 94.6.0 \
+    -n monitoring \
+    --create-namespace \
+    -f helm-values/kube-prometheus-stack.yaml \
+    --set grafana.adminPassword='<YOUR_PASSWORD>'
+
+    Local UI access:
+
+        Grafana: kubectl port-forward -n monitoring svc/monitoring-grafana 3000:80
+
+        Prometheus: kubectl port-forward -n monitoring svc/monitoring-kube-prometheus-prometheus 9090:9090
