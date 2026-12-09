@@ -1,0 +1,19 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: crashloop-alert
+  namespace: monitoring
+  labels:
+    release: monitoring   # without this, Prometheus ignores the rule
+spec:
+  groups:
+    - name: shopops.crashloop
+      rules:
+        - alert: ShopOpsPodCrashLooping
+          expr: kube_pod_container_status_waiting_reason{reason="CrashLoopBackOff"} == 1
+          for: 1m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Pod {{ $labels.pod }} is crash looping"
+            description: "Container {{ $labels.container }} in namespace {{ $labels.namespace }} is in CrashLoopBackOff."
