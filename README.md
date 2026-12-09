@@ -141,6 +141,14 @@ The following options are available to deploy the application using Terraform:
 | [Amazon ECS](./terraform/ecs/default/)           | Deploys the application to Amazon ECS using other AWS services for dependencies, such as RDS, DynamoDB etc.     |
 | [AWS App Runner](./terraform/apprunner/)         | Deploys the application to AWS App Runner using other AWS services for dependencies, such as RDS, DynamoDB etc. |
 
+### Community
+
+Projects maintained outside this repository that deploy the sample application. They are not reviewed or supported by AWS.
+
+| Name                                              | Description                                                                                                                                              |
+| ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Eksplane](https://github.com/khalidsaidi/eksplane) | Deploys the application to dev and staging environments on an EKS platform through CodeBuild and Helm; can also be run locally without an AWS account. |
+
 ## Security
 
 See [CONTRIBUTING](CONTRIBUTING.md#security-issue-notifications) for more information.
