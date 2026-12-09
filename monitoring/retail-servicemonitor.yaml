@@ -1,0 +1,18 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: retail-microservices-monitor
+  namespace: monitoring
+  labels:
+    release: prometheus
+spec:
+  namespaceSelector:
+    matchNames:
+      - retail
+  selector:
+    matchLabels:
+      app.kubernetes.io/owner: retail-store-sample
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 15s
