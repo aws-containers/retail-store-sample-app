@@ -25,7 +25,7 @@ if aws eks describe-cluster --name "${CLUSTER_NAME}" --region "${AWS_REGION}" >/
   kubectl delete pvc --all -n retail --ignore-not-found=true
   kubectl delete pvc --all -n monitoring --ignore-not-found=true
   kubectl delete namespace retail monitoring --ignore-not-found=true --wait=true
-  kubectl delete -f "${REPO_ROOT}/k8s/storage/gp3-storageclass.yaml" --ignore-not-found=true
+  kubectl delete storageclass gp3 --ignore-not-found=true
 
   echo "==> 5. Waiting 15s for AWS ELBs and EBS volumes to detach..."
   sleep 15
@@ -45,6 +45,7 @@ done
 echo "==> 7. Destroying all Terraform-managed AWS infrastructure..."
 MY_IP=$(curl -s ifconfig.me || echo "0.0.0.0")
 cd "${TF_DIR}"
+terraform init -upgrade
 terraform destroy -auto-approve \
   -var="aws_region=${AWS_REGION}" \
   -var="eks_api_public_access_cidrs=[\"${MY_IP}/32\"]"
