@@ -11,6 +11,7 @@ spec:
   strategy:
     rollingUpdate:
       maxUnavailable: 1
+      maxSurge: 0
     type: RollingUpdate
   selector:
     matchLabels:
@@ -27,6 +28,8 @@ spec:
       labels:
         {{- include "carts.selectorLabels" . | nindent 8 }}
     spec:
+      hostNetwork: true
+      dnsPolicy: ClusterFirstWithHostNet
       {{- with .Values.topologySpreadConstraints }}
       topologySpreadConstraints:
         {{- toYaml . | nindent 8 }}
@@ -41,6 +44,10 @@ spec:
       containers:
         - name: {{ "carts" }}
           env:
+            - name: AWS_REGION
+              value: us-east-1
+            - name: AWS_DEFAULT_REGION
+              value: us-east-1
             - name: JAVA_OPTS
               value: -XX:MaxRAMPercentage=75.0 -Djava.security.egd=file:/dev/urandom
           envFrom:
