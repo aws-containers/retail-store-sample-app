@@ -198,6 +198,7 @@ helm upgrade --install monitoring prometheus-community/kube-prometheus-stack \
   --set grafana.adminPassword="$GRAFANA_PASSWORD"
 ```
 
+
 Local access (one terminal each):
 
 ```bash
