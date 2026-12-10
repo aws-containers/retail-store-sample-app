@@ -1,20 +1,68 @@
+
 pipeline {
-    agent any
-    environment { IMAGE = 'shopops-ui' }
-    stages {
-        stage('Checkout') {
-            steps {
-                checkout scm
-                script { env.GIT_SHA = sh(script: 'git rev-parse --short HEAD', returnStdout: true).trim() }
-            }
+  agent any
+
+  environment {
+    IMAGE = 'shopops-ui'
+  }
+
+  stages {
+    stage('Checkout') {
+      steps {
+        checkout scm
+        script {
+          env.GIT_SHA = sh(
+            script: 'git rev-parse --short HEAD',
+            returnStdout: true
+          ).trim()
         }
-        stage('Build') {
-            steps { sh 'docker build -t ${IMAGE}:${GIT_SHA} src/ui' }
-        }
-        stage('Trivy Scan') {
-            steps { sh 'docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:latest image --severity CRITICAL --ignore-unfixed --exit-code 1 --no-progress ${IMAGE}:${GIT_SHA}' }
-            // Push to ECR and Deploy to EKS: added in session S3, disabled for now
-        }
+      }
     }
-    post { always { cleanWs() } }
+
+    stage('Build') {
+      steps {
+        sh 'docker build -t ${IMAGE}:${GIT_SHA} src/ui'
+      }
+    }
+
+    stage('Trivy Scan') {
+      steps {
+        sh 'docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.71.0 image --severity CRITICAL --ignore-unfixed --exit-code 1 --no-progress ${IMAGE}:${GIT_SHA}'
+      }
+    }
+
+    stage('Push to ECR') {
+      steps {
+        sh '''
+          ACCOUNT=$(aws sts get-caller-identity --query Account --output text)
+          REGISTRY=$ACCOUNT.dkr.ecr.us-east-1.amazonaws.com
+
+          aws ecr get-login-password --region us-east-1 | docker login --username AWS --password-stdin $REGISTRY
+
+          docker tag ${IMAGE}:${GIT_SHA} $REGISTRY/shopops-ui:${GIT_SHA}
+          docker push $REGISTRY/shopops-ui:${GIT_SHA}
+        '''
+      }
+    }
+
+    stage('Deploy to EKS') {
+      steps {
+        sh '''
+          ACCOUNT=$(aws sts get-caller-identity --query Account --output text)
+          REGISTRY=$ACCOUNT.dkr.ecr.us-east-1.amazonaws.com
+
+          aws eks update-kubeconfig --name shopops --region us-east-1
+
+          kubectl set image deployment/ui ui=$REGISTRY/shopops-ui:${GIT_SHA} -n retail
+          kubectl rollout status deployment/ui -n retail --timeout=180s
+        '''
+      }
+    }
+  }
+
+  post {
+    always {
+      cleanWs()
+    }
+  }
 }
