@@ -1,0 +1,6 @@
+[
+  {"op":"remove","path":"/data/RETAIL_CART_PERSISTENCE_DYNAMODB_ENDPOINT"},
+  {"op":"remove","path":"/data/AWS_ACCESS_KEY_ID"},
+  {"op":"remove","path":"/data/AWS_SECRET_ACCESS_KEY"},
+  {"op":"remove","path":"/data/RETAIL_CART_PERSISTENCE_DYNAMODB_CREATE_TABLE"}
+]

@@ -1,0 +1,22 @@
+{
+  "title": "ShopOps Overview",
+  "uid": "shopops-overview",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "10s",
+  "time": { "from": "now-30m", "to": "now" },
+  "panels": [
+    { "id": 1, "type": "timeseries", "title": "Running pods (retail)",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "targets": [ { "expr": "sum(kube_pod_status_phase{namespace=\"retail\",phase=\"Running\"})", "refId": "A" } ] },
+    { "id": 2, "type": "timeseries", "title": "Container restarts (retail)",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "targets": [ { "expr": "sum(kube_pod_container_status_restarts_total{namespace=\"retail\"})", "refId": "A" } ] },
+    { "id": 3, "type": "timeseries", "title": "CPU usage by pod (retail)",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "targets": [ { "expr": "sum(rate(container_cpu_usage_seconds_total{namespace=\"retail\"}[5m])) by (pod)", "legendFormat": "{{pod}}", "refId": "A" } ] },
+    { "id": 4, "type": "timeseries", "title": "Memory usage by pod (retail)",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+      "targets": [ { "expr": "sum(container_memory_working_set_bytes{namespace=\"retail\"}) by (pod)", "legendFormat": "{{pod}}", "refId": "A" } ] }
+  ]
+}
