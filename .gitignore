@@ -40,3 +40,18 @@ screenshots
 !.yarn/releases
 !.yarn/sdks
 !.yarn/versions
+
+
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+*.tfvars
+
+# Secrets / Kubeconfig
+*.pem
+*.key
+.env
+kubeconfig

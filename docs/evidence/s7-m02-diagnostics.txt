@@ -1,0 +1,280 @@
+NAME                              READY   STATUS    RESTARTS      AGE   IP           NODE                         NOMINATED NODE   READINESS GATES
+carts-778b49fdc-gg6dp             1/1     Running   0             40m   10.0.1.134   ip-10-0-1-226.ec2.internal   <none>           <none>
+carts-dynamodb-c7c95c599-zr7dq    1/1     Running   0             40m   10.0.2.104   ip-10-0-2-143.ec2.internal   <none>           <none>
+catalog-5fffcdc8f6-t2knq          1/1     Running   1 (40m ago)   40m   10.0.1.27    ip-10-0-1-226.ec2.internal   <none>           <none>
+catalog-mysql-0                   1/1     Running   0             40m   10.0.2.201   ip-10-0-2-143.ec2.internal   <none>           <none>
+checkout-8f887f8bf-clmmz          1/1     Running   0             40m   10.0.2.105   ip-10-0-2-143.ec2.internal   <none>           <none>
+checkout-redis-5f4666946f-rpsfb   1/1     Running   0             40m   10.0.2.43    ip-10-0-2-143.ec2.internal   <none>           <none>
+orders-655c9b9bd-ppt9q            1/1     Running   0             40m   10.0.1.22    ip-10-0-1-226.ec2.internal   <none>           <none>
+orders-postgresql-0               1/1     Running   0             40m   10.0.1.43    ip-10-0-1-226.ec2.internal   <none>           <none>
+orders-rabbitmq-0                 1/1     Running   0             40m   10.0.2.244   ip-10-0-2-143.ec2.internal   <none>           <none>
+ui-5f6c45bf99-5fjww               1/1     Running   2 (15m ago)   40m   10.0.1.249   ip-10-0-1-226.ec2.internal   <none>           <none>
+ui-5f6c45bf99-md6bt               1/1     Running   4 (11m ago)   22m   10.0.2.195   ip-10-0-2-143.ec2.internal   <none>           <none>
+Name:             ui-5f6c45bf99-5fjww
+Namespace:        retail
+Priority:         0
+Service Account:  ui
+Node:             ip-10-0-1-226.ec2.internal/10.0.1.226
+Start Time:       Fri, 11 Dec 2026 16:31:49 +0100
+Labels:           app.kubernetes.io/component=service
+                  app.kubernetes.io/instance=ui
+                  app.kubernetes.io/name=ui
+                  app.kubernetes.io/owner=retail-store-sample
+                  pod-template-hash=5f6c45bf99
+                  topology.kubernetes.io/region=us-east-1
+                  topology.kubernetes.io/zone=us-east-1a
+Annotations:      prometheus.io/path: /actuator/prometheus
+                  prometheus.io/port: 8080
+                  prometheus.io/scrape: true
+Status:           Running
+IP:               10.0.1.249
+IPs:
+  IP:           10.0.1.249
+Controlled By:  ReplicaSet/ui-5f6c45bf99
+Containers:
+  ui:
+    Container ID:   containerd://e112e6e43de275322d91395f253e650b4bd12402ce63f0f0ed059d460e99a970
+    Image:          public.ecr.aws/aws-containers/retail-store-sample-ui:1.6.3
+    Image ID:       public.ecr.aws/aws-containers/retail-store-sample-ui@sha256:e5936e5286f55bb6eb6c8bc1746a67b5c8890bf1cd3699795598856a9f0590a0
+    Port:           8080/TCP (http)
+    Host Port:      0/TCP (http)
+    State:          Running
+      Started:      Fri, 11 Dec 2026 16:56:50 +0100
+    Last State:     Terminated
+      Reason:       Error
+      Exit Code:    137
+      Started:      Fri, 11 Dec 2026 16:54:55 +0100
+      Finished:     Fri, 11 Dec 2026 16:56:50 +0100
+    Ready:          True
+    Restart Count:  2
+    Limits:
+      memory:  512Mi
+    Requests:
+      cpu:      200m
+      memory:   512Mi
+    Liveness:   http-get http://:8080/actuator/health/liveness delay=60s timeout=1s period=10s successThreshold=1 failureThreshold=3
+    Readiness:  http-get http://:8080/actuator/health/readiness delay=10s timeout=1s period=10s successThreshold=1 failureThreshold=3
+    Environment Variables from:
+      ui  ConfigMap  Optional: false
+    Environment:
+      JAVA_OPTS:                      -XX:MaxRAMPercentage=75.0 -Djava.security.egd=file:/dev/urandom
+      METADATA_KUBERNETES_POD_NAME:   ui-5f6c45bf99-5fjww (v1:metadata.name)
+      METADATA_KUBERNETES_NAMESPACE:  retail (v1:metadata.namespace)
+      METADATA_KUBERNETES_NODE_NAME:   (v1:spec.nodeName)
+    Mounts:
+      /tmp from tmp-volume (rw)
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-5tbmc (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       True 
+  ContainersReady             True 
+  PodScheduled                True 
+Volumes:
+  tmp-volume:
+    Type:       EmptyDir (a temporary directory that shares a pod's lifetime)
+    Medium:     Memory
+    SizeLimit:  <unset>
+  kube-api-access-5tbmc:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   Burstable
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type     Reason     Age                 From               Message
+  ----     ------     ----                ----               -------
+  Normal   Scheduled  40m                 default-scheduler  Successfully assigned retail/ui-5f6c45bf99-5fjww to ip-10-0-1-226.ec2.internal
+  Normal   Pulling    40m                 kubelet            spec.containers{ui}: Pulling image "public.ecr.aws/aws-containers/retail-store-sample-ui:1.6.3"
+  Normal   Pulled     40m                 kubelet            spec.containers{ui}: Successfully pulled image "public.ecr.aws/aws-containers/retail-store-sample-ui:1.6.3" in 16.303s (16.303s including waiting). Image size: 388879468 bytes.
+  Warning  Unhealthy  17m (x4 over 40m)   kubelet            spec.containers{ui}: Readiness probe failed: Get "http://10.0.1.249:8080/actuator/health/readiness": dial tcp 10.0.1.249:8080: connect: connection refused
+  Warning  Unhealthy  16m (x7 over 22m)   kubelet            spec.containers{ui}: Liveness probe failed: Get "http://10.0.1.249:8080/actuator/health/liveness": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+  Normal   Killing    16m (x2 over 17m)   kubelet            spec.containers{ui}: Container ui failed liveness probe, will be restarted
+  Warning  Unhealthy  15m (x17 over 22m)  kubelet            spec.containers{ui}: Readiness probe failed: Get "http://10.0.1.249:8080/actuator/health/readiness": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+  Normal   Created    15m (x3 over 40m)   kubelet            spec.containers{ui}: Container created
+  Normal   Started    15m (x3 over 40m)   kubelet            spec.containers{ui}: Container started
+  Normal   Pulled     15m (x2 over 17m)   kubelet            spec.containers{ui}: Container image "public.ecr.aws/aws-containers/retail-store-sample-ui:1.6.3" already present on machine and can be accessed by the pod
+  Warning  Unhealthy  15m                 kubelet            spec.containers{ui}: Readiness probe failed: Get "http://10.0.1.249:8080/actuator/health/readiness": read tcp 10.0.1.226:52844->10.0.1.249:8080: read: connection reset by peer
+	at reactor.netty.transport.ServerTransport$ChildObserver.onStateChange(ServerTransport.java:496) ~[reactor-netty-core-1.2.18.jar!/:1.2.18]
+	at reactor.netty.http.server.HttpServerOperations.handleDefaultHttpRequest(HttpServerOperations.java:898) ~[reactor-netty-http-1.2.18.jar!/:1.2.18]
+	at reactor.netty.http.server.HttpServerOperations.onInboundNext(HttpServerOperations.java:824) ~[reactor-netty-http-1.2.18.jar!/:1.2.18]
+	at reactor.netty.channel.ChannelOperationsHandler.channelRead(ChannelOperationsHandler.java:115) ~[reactor-netty-core-1.2.18.jar!/:1.2.18]
+	at io.netty.channel.AbstractChannelHandlerContext.invokeChannelRead(AbstractChannelHandlerContext.java:444) ~[netty-transport-4.1.138.Final.jar!/:4.1.138.Final]
+	at io.netty.channel.AbstractChannelHandlerContext.invokeChannelRead(AbstractChannelHandlerContext.java:420) ~[netty-transport-4.1.138.Final.jar!/:4.1.138.Final]
+	at io.netty.channel.AbstractChannelHandlerContext.fireChannelRead(AbstractChannelHandlerContext.java:412) ~[netty-transport-4.1.138.Final.jar!/:4.1.138.Final]
+	at reactor.netty.http.server.HttpTrafficHandler.channelRead(HttpTrafficHandler.java:282) ~[reactor-netty-http-1.2.18.jar!/:1.2.18]
+	at io.netty.channel.AbstractChannelHandlerContext.invokeChannelRead(AbstractChannelHandlerContext.java:442) ~[netty-transport-4.1.138.Final.jar!/:4.1.138.Final]
+	at io.netty.channel.AbstractChannelHandlerContext.invokeChannelRead(AbstractChannelHandlerContext.java:420) ~[netty-transport-4.1.138.Final.jar!/:4.1.138.Final]
+	at io.netty.channel.AbstractChannelHandlerContext.fireChannelRead(AbstractChannelHandlerContext.java:412) ~[netty-transport-4.1.138.Final.jar!/:4.1.138.Final]
+	at io.netty.channel.CombinedChannelDuplexHandler$DelegatingChannelHandlerContext.fireChannelRead(CombinedChannelDuplexHandler.java:436) ~[netty-transport-4.1.138.Final.jar!/:4.1.138.Final]
+	at io.netty.handler.codec.ByteToMessageDecoder.fireChannelRead(ByteToMessageDecoder.java:361) ~[netty-codec-4.1.138.Final.jar!/:4.1.138.Final]
+	at io.netty.handler.codec.ByteToMessageDecoder.channelRead(ByteToMessageDecoder.java:325) ~[netty-codec-4.1.138.Final.jar!/:4.1.138.Final]
+	at io.netty.channel.CombinedChannelDuplexHandler.channelRead(CombinedChannelDuplexHandler.java:251) ~[netty-transport-4.1.138.Final.jar!/:4.1.138.Final]
+	at io.netty.channel.AbstractChannelHandlerContext.invokeChannelRead(AbstractChannelHandlerContext.java:442) ~[netty-transport-4.1.138.Final.jar!/:4.1.138.Final]
+	at io.netty.channel.AbstractChannelHandlerContext.invokeChannelRead(AbstractChannelHandlerContext.java:420) ~[netty-transport-4.1.138.Final.jar!/:4.1.138.Final]
+	at io.netty.channel.AbstractChannelHandlerContext.fireChannelRead(AbstractChannelHandlerContext.java:412) ~[netty-transport-4.1.138.Final.jar!/:4.1.138.Final]
+	at io.netty.channel.DefaultChannelPipeline$HeadContext.channelRead(DefaultChannelPipeline.java:1357) ~[netty-transport-4.1.138.Final.jar!/:4.1.138.Final]
+	at io.netty.channel.AbstractChannelHandlerContext.invokeChannelRead(AbstractChannelHandlerContext.java:440) ~[netty-transport-4.1.138.Final.jar!/:4.1.138.Final]
+	at io.netty.channel.AbstractChannelHandlerContext.invokeChannelRead(AbstractChannelHandlerContext.java:420) ~[netty-transport-4.1.138.Final.jar!/:4.1.138.Final]
+	at io.netty.channel.DefaultChannelPipeline.fireChannelRead(DefaultChannelPipeline.java:868) ~[netty-transport-4.1.138.Final.jar!/:4.1.138.Final]
+	at io.netty.channel.epoll.AbstractEpollStreamChannel$EpollStreamUnsafe.epollInReady(AbstractEpollStreamChannel.java:805) ~[netty-transport-classes-epoll-4.1.138.Final.jar!/:4.1.138.Final]
+	at io.netty.channel.epoll.EpollEventLoop.processReady(EpollEventLoop.java:501) ~[netty-transport-classes-epoll-4.1.138.Final.jar!/:4.1.138.Final]
+	at io.netty.channel.epoll.EpollEventLoop.run(EpollEventLoop.java:399) ~[netty-transport-classes-epoll-4.1.138.Final.jar!/:4.1.138.Final]
+	at io.netty.util.concurrent.SingleThreadEventExecutor$4.run(SingleThreadEventExecutor.java:1007) ~[netty-common-4.1.138.Final.jar!/:4.1.138.Final]
+	at io.netty.util.internal.ThreadExecutorMap$2.run(ThreadExecutorMap.java:74) ~[netty-common-4.1.138.Final.jar!/:4.1.138.Final]
+	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30) ~[netty-common-4.1.138.Final.jar!/:4.1.138.Final]
+	at java.base/java.lang.Thread.run(Thread.java:1583) [?:?]
+Caused by: java.net.SocketException: Socket closed
+	at java.base/sun.nio.ch.NioSocketImpl.endRead(NioSocketImpl.java:243) ~[?:?]
+	at java.base/sun.nio.ch.NioSocketImpl.implRead(NioSocketImpl.java:323) ~[?:?]
+	at java.base/sun.nio.ch.NioSocketImpl.read(NioSocketImpl.java:346) ~[?:?]
+	at java.base/sun.nio.ch.NioSocketImpl$1.read(NioSocketImpl.java:796) ~[?:?]
+	at java.base/java.net.Socket$SocketInputStream.read(Socket.java:1099) ~[?:?]
+	at okio.InputStreamSource.read(JvmOkio.kt:93) ~[okio-jvm-3.6.0.jar!/:?]
+	at okio.AsyncTimeout$source$1.read(AsyncTimeout.kt:128) ~[okio-jvm-3.6.0.jar!/:?]
+	... 151 more
+
+2026-12-11T15:56:20.551Z  INFO 1 --- [ionShutdownHook] o.s.b.w.e.n.GracefulShutdown             : Commencing graceful shutdown. Waiting for active requests to complete
+Name:             ui-5f6c45bf99-md6bt
+Namespace:        retail
+Priority:         0
+Service Account:  ui
+Node:             ip-10-0-2-143.ec2.internal/10.0.2.143
+Start Time:       Fri, 11 Dec 2026 16:50:07 +0100
+Labels:           app.kubernetes.io/component=service
+                  app.kubernetes.io/instance=ui
+                  app.kubernetes.io/name=ui
+                  app.kubernetes.io/owner=retail-store-sample
+                  pod-template-hash=5f6c45bf99
+                  topology.kubernetes.io/region=us-east-1
+                  topology.kubernetes.io/zone=us-east-1b
+Annotations:      prometheus.io/path: /actuator/prometheus
+                  prometheus.io/port: 8080
+                  prometheus.io/scrape: true
+Status:           Running
+IP:               10.0.2.195
+IPs:
+  IP:           10.0.2.195
+Controlled By:  ReplicaSet/ui-5f6c45bf99
+Containers:
+  ui:
+    Container ID:   containerd://bd7d64f2e096ced28776a913aacaaa9b8e74326ffa57b9e6640b7f2f0d1cfe61
+    Image:          public.ecr.aws/aws-containers/retail-store-sample-ui:1.6.3
+    Image ID:       public.ecr.aws/aws-containers/retail-store-sample-ui@sha256:e5936e5286f55bb6eb6c8bc1746a67b5c8890bf1cd3699795598856a9f0590a0
+    Port:           8080/TCP (http)
+    Host Port:      0/TCP (http)
+    State:          Running
+      Started:      Fri, 11 Dec 2026 17:00:55 +0100
+    Last State:     Terminated
+      Reason:       Error
+      Exit Code:    143
+      Started:      Fri, 11 Dec 2026 16:59:02 +0100
+      Finished:     Fri, 11 Dec 2026 17:00:54 +0100
+    Ready:          True
+    Restart Count:  4
+    Limits:
+      memory:  512Mi
+    Requests:
+      cpu:      200m
+      memory:   512Mi
+    Liveness:   http-get http://:8080/actuator/health/liveness delay=60s timeout=1s period=10s successThreshold=1 failureThreshold=3
+    Readiness:  http-get http://:8080/actuator/health/readiness delay=10s timeout=1s period=10s successThreshold=1 failureThreshold=3
+    Environment Variables from:
+      ui  ConfigMap  Optional: false
+    Environment:
+      JAVA_OPTS:                      -XX:MaxRAMPercentage=75.0 -Djava.security.egd=file:/dev/urandom
+      METADATA_KUBERNETES_POD_NAME:   ui-5f6c45bf99-md6bt (v1:metadata.name)
+      METADATA_KUBERNETES_NAMESPACE:  retail (v1:metadata.namespace)
+      METADATA_KUBERNETES_NODE_NAME:   (v1:spec.nodeName)
+    Mounts:
+      /tmp from tmp-volume (rw)
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-vqgbc (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       True 
+  ContainersReady             True 
+  PodScheduled                True 
+Volumes:
+  tmp-volume:
+    Type:       EmptyDir (a temporary directory that shares a pod's lifetime)
+    Medium:     Memory
+    SizeLimit:  <unset>
+  kube-api-access-vqgbc:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   Burstable
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type     Reason     Age                 From               Message
+  ----     ------     ----                ----               -------
+  Normal   Scheduled  22m                 default-scheduler  Successfully assigned retail/ui-5f6c45bf99-md6bt to ip-10-0-2-143.ec2.internal
+  Warning  Unhealthy  17m (x6 over 20m)   kubelet            spec.containers{ui}: Liveness probe failed: Get "http://10.0.2.195:8080/actuator/health/liveness": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+  Warning  Unhealthy  17m (x5 over 18m)   kubelet            spec.containers{ui}: Readiness probe failed: Get "http://10.0.2.195:8080/actuator/health/readiness": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+  Warning  Unhealthy  16m (x3 over 16m)   kubelet            spec.containers{ui}: Liveness probe failed: Get "http://10.0.2.195:8080/actuator/health/liveness": dial tcp 10.0.2.195:8080: connect: connection refused
+  Warning  Unhealthy  12m (x37 over 22m)  kubelet            spec.containers{ui}: Readiness probe failed: Get "http://10.0.2.195:8080/actuator/health/readiness": dial tcp 10.0.2.195:8080: connect: connection refused
+  Normal   Killing    12m (x4 over 17m)   kubelet            spec.containers{ui}: Container ui failed liveness probe, will be restarted
+  Normal   Pulled     11m (x5 over 22m)   kubelet            spec.containers{ui}: Container image "public.ecr.aws/aws-containers/retail-store-sample-ui:1.6.3" already present on machine and can be accessed by the pod
+  Normal   Created    11m (x5 over 22m)   kubelet            spec.containers{ui}: Container created
+  Normal   Started    11m (x5 over 22m)   kubelet            spec.containers{ui}: Container started
+Picked up JAVA_TOOL_OPTIONS: 
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.5.16)
+
+2026-12-11T15:59:36.035Z  INFO 1 --- [           main] c.a.s.u.UiApplication                    : Starting UiApplication v0.0.1-SNAPSHOT using Java 21.0.12.1 with PID 1 (/app/app.jar started by appuser in /app)
+2026-12-11T15:59:36.407Z  INFO 1 --- [           main] c.a.s.u.UiApplication                    : The following 1 profile is active: "prod"
+2026-12-11T16:00:12.571Z  INFO 1 --- [           main] i.o.i.s.a.OpenTelemetryAutoConfiguration : OpenTelemetry Spring Boot starter has been disabled
+
+2026-12-11T16:00:39.401Z  INFO 1 --- [           main] o.s.b.a.e.w.EndpointLinksResolver        : Exposing 4 endpoints beneath base path '/actuator'
+2026-12-11T16:00:52.022Z  INFO 1 --- [           main] o.s.b.w.e.n.NettyWebServer               : Netty started on port 8080 (http)
+2026-12-11T16:00:52.146Z  INFO 1 --- [           main] c.a.s.u.UiApplication                    : Started UiApplication in 86.6 seconds (process running for 109.689)
+2026-12-11T16:00:52.164Z  INFO 1 --- [ionShutdownHook] o.s.b.w.e.n.GracefulShutdown             : Commencing graceful shutdown. Waiting for active requests to complete
+2026-12-11T16:00:52.186Z  INFO 1 --- [ netty-shutdown] o.s.b.w.e.n.GracefulShutdown             : Graceful shutdown complete
+17m         Warning   Unhealthy                      pod/ui-5f6c45bf99-j47ph                Readiness probe failed: Get "http://10.0.2.69:8080/actuator/health/readiness": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+17m         Warning   Unhealthy                      pod/ui-5f6c45bf99-md6bt                Readiness probe failed: Get "http://10.0.2.195:8080/actuator/health/readiness": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+17m         Warning   Unhealthy                      pod/ui-5f6c45bf99-5fjww                Readiness probe failed: Get "http://10.0.1.249:8080/actuator/health/readiness": dial tcp 10.0.1.249:8080: connect: connection refused
+16m         Warning   Unhealthy                      pod/ui-5f6c45bf99-j47ph                Liveness probe failed: Get "http://10.0.2.69:8080/actuator/health/liveness": dial tcp 10.0.2.69:8080: connect: connection refused
+16m         Warning   Unhealthy                      pod/ui-5f6c45bf99-5fjww                Liveness probe failed: Get "http://10.0.1.249:8080/actuator/health/liveness": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+16m         Normal    Killing                        pod/ui-5f6c45bf99-5fjww                Container ui failed liveness probe, will be restarted
+16m         Warning   Unhealthy                      pod/ui-5f6c45bf99-md6bt                Liveness probe failed: Get "http://10.0.2.195:8080/actuator/health/liveness": dial tcp 10.0.2.195:8080: connect: connection refused
+16m         Warning   Unhealthy                      pod/ui-5f6c45bf99-5fjww                Readiness probe failed: Get "http://10.0.1.249:8080/actuator/health/readiness": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+15m         Normal    Started                        pod/ui-5f6c45bf99-5fjww                Container started
+15m         Normal    Created                        pod/ui-5f6c45bf99-5fjww                Container created
+15m         Warning   Unhealthy                      pod/ui-5f6c45bf99-5fjww                Readiness probe failed: Get "http://10.0.1.249:8080/actuator/health/readiness": read tcp 10.0.1.226:52844->10.0.1.249:8080: read: connection reset by peer
+15m         Normal    Pulled                         pod/ui-5f6c45bf99-5fjww                Container image "public.ecr.aws/aws-containers/retail-store-sample-ui:1.6.3" already present on machine and can be accessed by the pod
+15m         Warning   FailedGetResourceMetric        horizontalpodautoscaler/ui             failed to get cpu utilization: unable to get metrics for resource cpu: no metrics returned from resource metrics API
+15m         Warning   FailedComputeMetricsReplicas   horizontalpodautoscaler/ui             invalid metrics (1 invalid out of 1), first error is: failed to get cpu resource metric value: failed to get cpu utilization: unable to get metrics for resource cpu: no metrics returned from resource metrics API
+12m         Warning   Unhealthy                      pod/ui-5f6c45bf99-md6bt                Readiness probe failed: Get "http://10.0.2.195:8080/actuator/health/readiness": dial tcp 10.0.2.195:8080: connect: connection refused
+12m         Normal    Killing                        pod/ui-5f6c45bf99-j47ph                Container ui failed liveness probe, will be restarted
+12m         Normal    Killing                        pod/ui-5f6c45bf99-md6bt                Container ui failed liveness probe, will be restarted
+11m         Normal    Pulled                         pod/ui-5f6c45bf99-j47ph                Container image "public.ecr.aws/aws-containers/retail-store-sample-ui:1.6.3" already present on machine and can be accessed by the pod
+11m         Normal    Created                        pod/ui-5f6c45bf99-j47ph                Container created
+11m         Normal    Started                        pod/ui-5f6c45bf99-j47ph                Container started
+11m         Normal    Pulled                         pod/ui-5f6c45bf99-md6bt                Container image "public.ecr.aws/aws-containers/retail-store-sample-ui:1.6.3" already present on machine and can be accessed by the pod
+11m         Normal    Started                        pod/ui-5f6c45bf99-md6bt                Container started
+11m         Normal    Created                        pod/ui-5f6c45bf99-md6bt                Container created
+5m21s       Normal    SuccessfulDelete               replicaset/ui-5f6c45bf99               Deleted pod: ui-5f6c45bf99-m6sqx
+5m21s       Normal    SuccessfulDelete               replicaset/ui-5f6c45bf99               Deleted pod: ui-5f6c45bf99-dn6ds
+5m21s       Normal    SuccessfulDelete               replicaset/ui-5f6c45bf99               Deleted pod: ui-5f6c45bf99-j47ph
+5m21s       Normal    SuccessfulRescale              horizontalpodautoscaler/ui             New size: 2; reason: All metrics below target
+5m21s       Normal    Killing                        pod/ui-5f6c45bf99-j47ph                Stopping container ui
+5m21s       Normal    ScalingReplicaSet              deployment/ui                          Scaled down replica set ui-5f6c45bf99 from 5 to 2
+5m19s       Warning   Unhealthy                      pod/ui-5f6c45bf99-j47ph                Readiness probe failed: Get "http://10.0.2.69:8080/actuator/health/readiness": dial tcp 10.0.2.69:8080: connect: connection refused

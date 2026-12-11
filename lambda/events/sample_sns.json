@@ -1,0 +1,10 @@
+{
+  "Records": [
+    {
+      "EventSource": "aws:sns",
+      "Sns": {
+        "Message": "{\"AlarmName\": \"shopops-node-cpu-high\", \"NewStateValue\": \"ALARM\", \"NewStateReason\": \"sample event for testing\", \"StateChangeTime\": \"2026-12-10T10:00:00.000+0000\"}"
+      }
+    }
+  ]
+}

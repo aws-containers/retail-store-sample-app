@@ -1,0 +1,61 @@
+Name:             ui-5f6c45bf99-tx6xw
+Namespace:        retail
+Priority:         0
+Service Account:  ui
+Node:             <none>
+Labels:           app.kubernetes.io/component=service
+                  app.kubernetes.io/instance=ui
+                  app.kubernetes.io/name=ui
+                  app.kubernetes.io/owner=retail-store-sample
+                  pod-template-hash=5f6c45bf99
+Annotations:      prometheus.io/path: /actuator/prometheus
+                  prometheus.io/port: 8080
+                  prometheus.io/scrape: true
+Status:           Pending
+IP:               
+IPs:              <none>
+Controlled By:    ReplicaSet/ui-5f6c45bf99
+Containers:
+  ui:
+    Image:      public.ecr.aws/aws-containers/retail-store-sample-ui:1.6.3
+    Port:       8080/TCP (http)
+    Host Port:  0/TCP (http)
+    Limits:
+      memory:  512Mi
+    Requests:
+      cpu:      200m
+      memory:   512Mi
+    Liveness:   http-get http://:8080/actuator/health/liveness delay=60s timeout=1s period=10s successThreshold=1 failureThreshold=3
+    Readiness:  http-get http://:8080/actuator/health/readiness delay=10s timeout=1s period=10s successThreshold=1 failureThreshold=3
+    Environment Variables from:
+      ui  ConfigMap  Optional: false
+    Environment:
+      JAVA_OPTS:                      -XX:MaxRAMPercentage=75.0 -Djava.security.egd=file:/dev/urandom
+      METADATA_KUBERNETES_POD_NAME:   ui-5f6c45bf99-tx6xw (v1:metadata.name)
+      METADATA_KUBERNETES_NAMESPACE:  retail (v1:metadata.namespace)
+      METADATA_KUBERNETES_NODE_NAME:   (v1:spec.nodeName)
+    Mounts:
+      /tmp from tmp-volume (rw)
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-mmgs7 (ro)
+Conditions:
+  Type           Status
+  PodScheduled   False 
+Volumes:
+  tmp-volume:
+    Type:       EmptyDir (a temporary directory that shares a pod's lifetime)
+    Medium:     Memory
+    SizeLimit:  <unset>
+  kube-api-access-mmgs7:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   Burstable
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type     Reason            Age   From               Message
+  ----     ------            ----  ----               -------
+  Warning  FailedScheduling  108s  default-scheduler  0/2 nodes are available: 1 Insufficient memory, 1 Too many pods. preemption: 0/2 nodes are available: 2 No preemption victims found for incoming pod.

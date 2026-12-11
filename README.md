@@ -1,14 +1,3 @@
-![Banner](./docs/images/banner.png)
-
-<div align="center">
-  <div align="center">
-
-[![Stars](https://img.shields.io/github/stars/aws-containers/retail-store-sample-app)](Stars)
-![GitHub License](https://img.shields.io/github/license/aws-containers/retail-store-sample-app?color=green)
-![Dynamic JSON Badge](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Faws-containers%2Fretail-store-sample-app%2Frefs%2Fheads%2Fmain%2F.release-please-manifest.json&query=%24%5B%22.%22%5D&label=release)
-![GitHub Release Date](https://img.shields.io/github/release-date/aws-containers/retail-store-sample-app)
-
-  </div>
 
   <strong>
   <h2>AWS Containers Retail Sample</h2>
@@ -178,3 +167,41 @@ AND DISCLAIMERS APPLY EXCEPT TO THE EXTENT PROHIBITED BY APPLICABLE LAW.
 
 MariaDB Community License - [LICENSE](https://mariadb.com/kb/en/mariadb-licenses/)
 MySQL Community Edition - [LICENSE](https://github.com/mysql/mysql-server/blob/8.0/LICENSE)
+
+## Everyday Lab Workflow (`make up` / `make down`)
+
+1. **One-time per AWS Learner Lab account:**
+   
+   make bootstrap
+1. **One-time per AWS Learner Lab account:**
+  
+   make bootstrap
+2.Start of every 4-hour session (after refreshing ~/.aws/credentials):
+make up
+3. End of every session (at least 15 minutes before the lab timer expires):
+make down
+Warning: Always use make down instead of terraform destroy directly so Kubernetes LoadBalancer services and PVCs are deleted before the VPC is torn down.
+
+
+
+## Observability Stack (S5-M01)
+
+Chart `prometheus-community/kube-prometheus-stack`, pinned to `94.6.0`.
+
+```bash
+helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
+helm repo update
+read -rsp "Grafana password: " GRAFANA_PASSWORD; echo
+helm upgrade --install monitoring prometheus-community/kube-prometheus-stack \
+  --version 94.6.0 -n monitoring --create-namespace \
+  -f helm-values/kube-prometheus-stack.yaml \
+  --set grafana.adminPassword="$GRAFANA_PASSWORD"
+```
+
+
+Local access (one terminal each):
+
+```bash
+kubectl port-forward -n monitoring svc/monitoring-grafana 3000:80
+kubectl port-forward -n monitoring svc/monitoring-kube-prometheus-prometheus 9090:9090
+```
