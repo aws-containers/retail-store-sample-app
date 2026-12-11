@@ -74,7 +74,7 @@ docker compose up
 Test the application by visiting `http://localhost:8080` in a web browser.
 
 To clean up:
-
+this is read me 
 ```
 docker compose down
 ```
