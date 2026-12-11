@@ -173,6 +173,9 @@ PY
         }
 
         stage('Deploy to EKS') {
+             when {
+                   branch 'main'
+            }
             steps {
                 withCredentials([
                     string(credentialsId: 'aws-voclabs-access-key',
