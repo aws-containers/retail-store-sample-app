@@ -7,7 +7,7 @@
 This service provides the frontend for the retail store, serving the HTML UI and aggregating calls to the backend API components.
 the html yi
 ## Configuration
-
+this is readme 
 The following environment variables are available for configuring the service:
 
 | Name                              | Description                                                                                            | Default                 |
