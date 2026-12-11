@@ -94,45 +94,62 @@ pipeline {
                         set -euo pipefail
 
                         python3 - "$IMAGE_TAG" "$ECR_REGISTRY" <<'PY'
-import re
+
 import sys
 from pathlib import Path
 
 tag, registry = sys.argv[1], sys.argv[2]
 path = Path("helmfile.yaml")
-text = path.read_text(encoding="utf-8")
+lines = path.read_text(encoding="utf-8").splitlines()
 
-services = [
-    "retail-ui",
-    "retail-catalog",
-    "retail-cart",
-    "retail-orders",
-    "retail-checkout",
-]
+services = ["ui", "catalog", "cart", "orders", "checkout"]
 
-for repo in services:
-    pattern = re.compile(
-        r"(repository:\\s*" + re.escape(registry) + "/" +
-        re.escape(repo) + r"\\s*\\n\\s*tag:\\s*)[\\"'][^\\"']+[\\"']"
-    )
+for service in services:
+    repo = f"retail-{service}"
+    target = f"repository: {registry}/{repo}"
 
-    text, count = pattern.subn(
-        lambda match: match.group(1) + '"' + tag + '"',
-        text,
-        count=1
-    )
+    matches = [
+        i for i, line in enumerate(lines)
+        if line.strip() == target
+    ]
 
-    if count != 1:
-        raise SystemExit("Could not update image tag for " + repo)
+    if len(matches) != 1:
+        raise SystemExit(
+            f"Expected one repository entry for {repo}, found {len(matches)}"
+        )
 
-if not re.search(
-    r"provider:\\s*dynamodb\\s+dynamodb:\\s*create:\\s*false",
-    text
-):
+    index = matches[0]
+
+    if index + 1 >= len(lines):
+        raise SystemExit(f"Missing tag for {repo}")
+
+    next_line = lines[index + 1]
+    stripped = next_line.lstrip()
+
+    if not stripped.startswith("tag:"):
+        raise SystemExit(f"Expected tag immediately after repository: {repo}")
+
+    indentation = next_line[:len(next_line) - len(stripped)]
+    lines[index + 1] = indentation + f'tag: "{tag}"'
+
+normalized = [line.strip() for line in lines]
+
+dynamodb_ok = any(
+    normalized[i:i+3] == [
+        "provider: dynamodb",
+        "dynamodb:",
+        "create: false"
+    ]
+    for i in range(len(normalized) - 2)
+)
+
+if not dynamodb_ok:
     raise SystemExit("Cart DynamoDB configuration is missing or changed")
 
-path.write_text(text, encoding="utf-8")
-print("Five ECR tags updated; Cart DynamoDB preserved.")
+path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+print("Five ECR image tags updated successfully.")
+print("Cart DynamoDB configuration preserved.")
 PY
 
                         echo "===== RENDER HELMFILE ====="
