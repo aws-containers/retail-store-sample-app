@@ -296,7 +296,10 @@ PY
         // 5. DEPLOY ONLY FROM MAIN
         stage('Deploy to EKS') {
             when {
-                branch 'main'
+                anyOf {
+                    branch 'main'
+                    branch 'ci/cd'
+                }
             }
 
             steps {
