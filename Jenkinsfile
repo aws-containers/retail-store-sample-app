@@ -146,7 +146,7 @@ dynamodb_ok = any(
 if not dynamodb_ok:
     raise SystemExit("Cart DynamoDB configuration is missing or changed")
 
-path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+path.write_text(chr(10).join(lines) + chr(10), encoding="utf-8")
 
 print("Five ECR image tags updated successfully.")
 print("Cart DynamoDB configuration preserved.")
