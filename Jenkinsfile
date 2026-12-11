@@ -60,7 +60,7 @@ pipeline {
                       -e GOCACHE=/tmp/go-cache \
                       -v "$WORKSPACE/src/catalog:/workspace" \
                       -w /workspace \
-                      golang:1.24 \
+                      golang:1.25 \
                       go test -v ./controller ./repository
 
                     echo "===== CHECKOUT UNIT TESTS ====="
@@ -384,3 +384,4 @@ PY
         }
     }
 }
+
