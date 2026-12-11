@@ -22,6 +22,68 @@ pipeline {
                 checkout scm
             }
         }
+    
+        stage('Unit Tests') {
+            steps {
+                sh '''
+                    set -euo pipefail
+
+                    mkdir -p "$WORKSPACE/.m2"
+
+                    echo "===== CART UNIT TESTS ====="
+                    docker run --rm \
+                      --user "$(id -u):$(id -g)" \
+                      -e HOME=/tmp \
+                      -v "$WORKSPACE/.m2:/tmp/m2" \
+                      -v "$WORKSPACE/src/cart:/workspace" \
+                      -w /workspace \
+                      --entrypoint sh \
+                      maven:3.9.9-eclipse-temurin-21 \
+                      -lc 'mvn -B -Dmaven.repo.local=/tmp/m2/repository -Dtest=InMemoryCartServiceTests test'
+
+                    echo "===== CATALOG UNIT TESTS ====="
+                    docker run --rm \
+                      -v "$WORKSPACE/src/catalog:/workspace" \
+                      -w /workspace \
+                      --entrypoint sh \
+                      golang:1.24 \
+                      -lc 'go test ./controller ./repository'
+
+                    echo "===== CHECKOUT UNIT TESTS ====="
+                    docker run --rm \
+                      -v "$WORKSPACE/src/checkout:/workspace" \
+                      -w /workspace \
+                      --entrypoint sh \
+                      node:20-alpine \
+                      -lc 'yarn install --frozen-lockfile && yarn test --runTestsByPath src/checkout/checkout.service.spec.ts'
+
+                    echo "===== ORDERS UNIT TESTS ====="
+                    docker run --rm \
+                      --user "$(id -u):$(id -g)" \
+                      -e HOME=/tmp \
+                      -v "$WORKSPACE/.m2:/tmp/m2" \
+                      -v "$WORKSPACE/src/orders:/workspace" \
+                      -w /workspace \
+                      --entrypoint sh \
+                      maven:3.9.9-eclipse-temurin-21 \
+                      -lc 'mvn -B -Dmaven.repo.local=/tmp/m2/repository -Dtest=OrderControllerTests test'
+
+                    echo "===== UI UNIT TESTS ====="
+                    docker run --rm \
+                      --user "$(id -u):$(id -g)" \
+                      -e HOME=/tmp \
+                      -v "$WORKSPACE/.m2:/tmp/m2" \
+                      -v "$WORKSPACE/src/ui:/workspace" \
+                      -w /workspace \
+                      --entrypoint sh \
+                      maven:3.9.9-eclipse-temurin-21 \
+                      -lc 'mvn -B -Dmaven.repo.local=/tmp/m2/repository -Dtest=AsciiArtWebFilterTest,TopologyServiceTest,HomeAndCatalogControllerTest test'
+
+                    echo "===== ALL UNIT TESTS PASSED ====="
+                '''
+            }
+        }
+
 
         stage('Prepare Image Tag') {
             steps {
