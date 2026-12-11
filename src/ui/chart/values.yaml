@@ -38,7 +38,8 @@ securityContext:
   runAsUser: 1000
 
 service:
-  type: ClusterIP
+  type: NodePort
+  nodePort: 31927
   port: 80
   # annotations: {}
   # loadBalancerClass: ""
