@@ -5,6 +5,7 @@ resources:
   - hpa/ui-hpa.yaml
 patches:
   - path: patches/probes-resources.yaml
+  - path: patches/ui-probes.yaml
   - path: patches/cart-dynamodb.yaml
   # S7-M01: the HPA owns the ui replica count, so apply must not reset it to 1
   - target:
