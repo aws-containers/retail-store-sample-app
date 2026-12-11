@@ -1,0 +1,9 @@
+region              = "us-east-1"
+project_name        = "shopops"
+state_bucket_name   = "shopops-tfstate-REPLACE-WITH-ACCOUNT-ID-AND-UNIQUE-SUFFIX"
+state_lock_table_name = "shopops-terraform-locks"
+
+# Learner Lab may deny AWS Budgets APIs. Keep false for the first validation.
+create_budget      = false
+budget_email       = ""
+monthly_budget_usd = 10

@@ -1,0 +1,23 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "AllowCartAccessToItemsTable",
+      "Effect": "Allow",
+      "Principal": {
+        "AWS": "arn:aws:iam::797281815669:role/c241460a6054000l19024590t1w797281815-LabEksNodeRole-n1qvvfPKGcpP"
+      },
+      "Action": [
+        "dynamodb:GetItem",
+        "dynamodb:PutItem",
+        "dynamodb:UpdateItem",
+        "dynamodb:DeleteItem",
+        "dynamodb:Query"
+      ],
+      "Resource": [
+        "arn:aws:dynamodb:us-east-1:797281815669:table/Items",
+        "arn:aws:dynamodb:us-east-1:797281815669:table/Items/index/*"
+      ]
+    }
+  ]
+}
