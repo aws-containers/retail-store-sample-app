@@ -73,3 +73,9 @@
 - Checked on the cluster: the 5 application services have both probes; `carts-dynamodb` and `checkout-redis` (supporting services) have none.
 - All pods kept RESTARTS stable, so no probe kills a pod by mistake.
 - `kubectl top pods -n retail` (store idle): every pod uses 1-9m CPU, far below the requests.
+
+## Horizontal Pod Autoscaler (S7-M01)
+
+- Manifest: `k8s/hpa/ui-hpa.yaml` (`autoscaling/v2`), targeting `Deployment/ui` (`minReplicas: 2`, `maxReplicas: 5`, target CPU `50%` of the `200m` request).
+- `k8s/kustomization.yaml` removes `/spec/replicas` from `Deployment/ui` so `kubectl apply -k k8s/` does not reset HPA-managed replica counts.
+- Note for smoke test: restore `ui` with `--replicas=2` (matching `minReplicas`).
