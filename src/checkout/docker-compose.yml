@@ -1,5 +1,6 @@
 services:
   checkout:
+    image: malakrandji/retail-checkout:v1
     build:
       context: .
     hostname: checkout

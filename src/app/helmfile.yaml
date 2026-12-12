@@ -11,6 +11,9 @@ releases:
             provider: mysql
         mysql:
           create: true
+      - image:
+          repository: 797281815669.dkr.ecr.us-east-1.amazonaws.com/retail-catalog
+          tag: "v1"
 
   - name: "carts"
     namespace: "default"
@@ -23,7 +26,10 @@ releases:
           persistence:
             provider: dynamodb
         dynamodb:
-          create: true
+          create: false
+      - image:
+          repository: 797281815669.dkr.ecr.us-east-1.amazonaws.com/retail-cart
+          tag: "v1"
 
   - name: "orders"
     namespace: "default"
@@ -41,6 +47,9 @@ releases:
           create: true
         rabbitmq:
           create: true
+      - image:
+          repository: 797281815669.dkr.ecr.us-east-1.amazonaws.com/retail-orders
+          tag: "v1"
 
   - name: "checkout"
     namespace: "default"
@@ -56,6 +65,9 @@ releases:
             orders: http://orders:80
         redis:
           create: true
+      - image:
+          repository: 797281815669.dkr.ecr.us-east-1.amazonaws.com/retail-checkout
+          tag: "v1"
 
   - name: "ui"
     namespace: "default"
@@ -72,3 +84,6 @@ releases:
             carts: http://carts
             checkout: http://checkout
             orders: http://orders
+      - image:
+          repository: 797281815669.dkr.ecr.us-east-1.amazonaws.com/retail-ui
+          tag: "v1"

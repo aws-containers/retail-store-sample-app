@@ -1,180 +1,267 @@
-![Banner](./docs/images/banner.png)
+# ShopOps — DevOps Automation & CI/CD on AWS
 
-<div align="center">
-  <div align="center">
+**Automating Cloud Infrastructure, Container Delivery, and Kubernetes Deployment**
 
-[![Stars](https://img.shields.io/github/stars/aws-containers/retail-store-sample-app)](Stars)
-![GitHub License](https://img.shields.io/github/license/aws-containers/retail-store-sample-app?color=green)
-![Dynamic JSON Badge](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Faws-containers%2Fretail-store-sample-app%2Frefs%2Fheads%2Fmain%2F.release-please-manifest.json&query=%24%5B%22.%22%5D&label=release)
-![GitHub Release Date](https://img.shields.io/github/release-date/aws-containers/retail-store-sample-app)
+ShopOps is a DevOps automation project designed to demonstrate an end-to-end cloud deployment workflow using Infrastructure as Code, containerization, continuous integration, container image security scanning, and Kubernetes orchestration on Amazon Web Services (AWS).
 
-  </div>
+The project combines Terraform, Docker, Jenkins, Amazon ECR, Amazon EKS, and Helmfile to establish a repeatable deployment process for a microservices-based application.
 
-  <strong>
-  <h2>AWS Containers Retail Sample</h2>
-  </strong>
-</div>
+---
 
-This is a sample application designed to illustrate various concepts related to containers on AWS. It presents a sample retail store application including a product catalog, shopping cart and checkout.
+## 1. Project Objectives
 
-It provides:
+The main objective is to automate the application delivery lifecycle while maintaining a clearly structured and reproducible cloud infrastructure.
 
-- A demo store-front application with themes, pages to show container and application topology information, generative AI chat bot and utility functions for experimentation and demos.
-- An optional distributed component architecture using various languages and frameworks
-- A variety of different persistence backends for the various components like MariaDB (or MySQL), DynamoDB and Redis
-- The ability to run in different container orchestration technologies like Docker Compose, Kubernetes etc.
-- Pre-built container images for both x86-64 and ARM64 CPU architectures
-- All components instrumented for Prometheus metrics and OpenTelemetry OTLP tracing
-- Support for Istio on Kubernetes
-- Load generator which exercises all of the infrastructure
+The project focuses on:
 
-See the [features documentation](./docs/features.md) for more information.
+- Provisioning cloud infrastructure using Terraform.
+- Containerizing application microservices with Docker.
+- Automating CI/CD workflows using Jenkins.
+- Triggering pipeline executions through GitHub Webhooks.
+- Executing automated unit tests.
+- Scanning container images for known vulnerabilities using Trivy.
+- Publishing versioned images to Amazon ECR.
+- Deploying Kubernetes workloads to Amazon EKS using Helmfile.
+- Validating deployment health through Kubernetes rollout checks.
 
-**This project is intended for educational purposes only and not for production use**
+## 2. Technology Stack
 
-![Screenshot](/docs/images/screenshot.png)
+| Technology | Purpose |
+|---|---|
+| AWS | Cloud infrastructure provider |
+| Terraform | Infrastructure as Code |
+| GitHub | Source code and version control |
+| Jenkins | CI/CD automation |
+| Docker | Containerization |
+| Trivy | Container vulnerability scanning |
+| Amazon ECR | Container image registry |
+| Amazon EKS | Managed Kubernetes orchestration |
+| Kubernetes | Container workload management |
+| Helmfile | Kubernetes release management |
+| Amazon DynamoDB | Cart data persistence |
 
-## Application Architecture
+## 3. Architecture Overview
 
-The application has been deliberately over-engineered to generate multiple de-coupled components. These components generally have different infrastructure dependencies, and may support multiple "backends" (example: Carts service supports MongoDB or DynamoDB).
+The architecture separates infrastructure provisioning, continuous integration, container image management, and application deployment.
 
-![Architecture](/docs/images/architecture.png)
+### CI/CD workflow
 
-| Component                  | Language | Container Image                                                             | Helm Chart                                                                        | Description                             |
-| -------------------------- | -------- | --------------------------------------------------------------------------- | --------------------------------------------------------------------------------- | --------------------------------------- |
-| [UI](./src/ui/)            | Java     | [Link](https://gallery.ecr.aws/aws-containers/retail-store-sample-ui)       | [Link](https://gallery.ecr.aws/aws-containers/retail-store-sample-ui-chart)       | Store user interface                    |
-| [Catalog](./src/catalog/)  | Go       | [Link](https://gallery.ecr.aws/aws-containers/retail-store-sample-catalog)  | [Link](https://gallery.ecr.aws/aws-containers/retail-store-sample-catalog-chart)  | Product catalog API                     |
-| [Cart](./src/cart/)        | Java     | [Link](https://gallery.ecr.aws/aws-containers/retail-store-sample-cart)     | [Link](https://gallery.ecr.aws/aws-containers/retail-store-sample-cart-chart)     | User shopping carts API                 |
-| [Orders](./src/orders)     | Java     | [Link](https://gallery.ecr.aws/aws-containers/retail-store-sample-orders)   | [Link](https://gallery.ecr.aws/aws-containers/retail-store-sample-orders-chart)   | User orders API                         |
-| [Checkout](./src/checkout) | Node     | [Link](https://gallery.ecr.aws/aws-containers/retail-store-sample-checkout) | [Link](https://gallery.ecr.aws/aws-containers/retail-store-sample-checkout-chart) | API to orchestrate the checkout process |
-
-## Quickstart
-
-The following sections provide quickstart instructions for various platforms.
-
-### Docker
-
-This deployment method will run the application as a single container on your local machine using `docker`.
-
-Pre-requisites:
-
-- Docker installed locally
-
-Run the container:
-
-```
-docker run -it --rm -p 8888:8080 public.ecr.aws/aws-containers/retail-store-sample-ui:1.0.0
+```mermaid
+flowchart TD
+    A[Developer] --> B[GitHub Repository]
+    B --> C[GitHub Webhook]
+    C --> D[Jenkins Multibranch Pipeline]
+    D --> E[Checkout Source Code]
+    E --> F[Unit Tests]
+    F --> G[Docker Image Build]
+    G --> H[Trivy Security Scan]
+    H --> I[Push Images to Amazon ECR]
+    I --> J[Helmfile Validation]
+    J --> K[Deploy to Amazon EKS]
+    K --> L[Kubernetes Rollout Verification]
 ```
 
-Open the frontend in a browser window:
+### AWS infrastructure
 
-```
-http://localhost:8888
-```
+```mermaid
+flowchart TB
+    T[Terraform] --> V[VPC and Networking]
+    T --> E[EKS Cluster]
+    T --> R[Amazon ECR Repositories]
+    T --> D[DynamoDB]
+    T --> J[Jenkins EC2]
 
-To stop the container in `docker` use Ctrl+C.
-
-### Docker Compose
-
-This deployment method will run the application on your local machine using `docker-compose`.
-
-Pre-requisites:
-
-- Docker installed locally
-
-Download the latest Docker Compose file and use `docker compose` to run the application containers:
-
-```
-wget https://github.com/aws-containers/retail-store-sample-app/releases/latest/download/docker-compose.yaml
-
-DB_PASSWORD='<some password>' docker compose --file docker-compose.yaml up
+    J --> E
+    J --> R
+    E --> P[Kubernetes Pods]
+    P --> S[Application Services]
+    P --> D
 ```
 
-Open the frontend in a browser window:
+## 4. Infrastructure as Code — Terraform
 
+Terraform is used to provision and manage the AWS infrastructure required by the project.
+
+The infrastructure includes:
+
+- VPC and networking resources.
+- Amazon EKS cluster and worker node group.
+- Amazon ECR repositories for application services.
+- Amazon DynamoDB resources.
+- Jenkins EC2 infrastructure.
+- Supporting security groups and access configurations.
+
+Terraform state is stored remotely in Amazon S3, with a DynamoDB-based locking mechanism configured for state coordination.
+
+This approach makes infrastructure management more consistent and reduces dependence on manual resource creation.
+
+## 5. Containerization — Docker
+
+The application is composed of five microservices:
+
+| Service | Container image repository |
+|---|---|
+| UI | `retail-ui` |
+| Catalog | `retail-catalog` |
+| Cart | `retail-cart` |
+| Orders | `retail-orders` |
+| Checkout | `retail-checkout` |
+
+Each service is packaged into an independent Docker image.
+
+This provides consistent application packaging and allows services to be built, distributed, and deployed independently.
+
+## 6. Continuous Integration — Jenkins
+
+Jenkins is deployed on an AWS EC2 instance and configured with a Multibranch Pipeline connected to the GitHub repository.
+
+GitHub Webhooks notify Jenkins when repository changes are pushed, allowing the corresponding branch pipeline to execute automatically.
+
+### CI pipeline stages
+
+**1. Source Checkout**
+
+Jenkins retrieves the source code from the selected GitHub branch.
+
+**2. Unit Testing**
+
+The pipeline executes the available automated unit tests to validate application components.
+
+**3. Docker Build**
+
+Docker images are built for the five microservices.
+
+**4. Security Scanning**
+
+Trivy scans the generated container images for known security vulnerabilities.
+
+Scan findings are recorded as part of the pipeline execution. A successful scan stage does not necessarily mean that all vulnerabilities have been eliminated.
+
+**5. Publish Images**
+
+The generated images are tagged with build-related version information and pushed to their corresponding Amazon ECR repositories.
+
+**6. Helmfile Validation**
+
+The deployment configuration is validated and rendered before deployment.
+
+## 7. Continuous Deployment — Amazon EKS
+
+The deployment stage automates the release of application workloads to the Amazon EKS cluster.
+
+The process includes:
+
+1. Authenticating with AWS using Jenkins-managed credentials.
+2. Updating the Kubernetes configuration using AWS CLI.
+3. Connecting to the target EKS cluster.
+4. Verifying Kubernetes node availability.
+5. Executing Helmfile synchronization.
+6. Checking Kubernetes deployment rollout status.
+7. Displaying the final status of deployments, pods, services, and Helm releases.
+
+The deployment uses Helmfile to manage Kubernetes application releases.
+
+### Deployment verification
+
+The following commands can be used to inspect the deployed application:
+
+```bash
+kubectl get nodes
+
+kubectl get deployments -n default
+
+kubectl get pods -n default -o wide
+
+kubectl get services -n default
+
+helm list -n default
 ```
-http://localhost:8888
-```
 
-To stop the containers in `docker compose` use Ctrl+C. To delete all the containers and related resources run:
+## 8. AWS Credentials and Security
 
-```
-docker compose -f docker-compose.yaml down
-```
+AWS credentials are managed through Jenkins Credentials rather than being embedded in the source code.
 
-### Kubernetes
+The pipeline references the following Jenkins credential identifiers:
 
-This deployment method will run the application in an existing Kubernetes cluster.
+- `aws-voclabs-access-key`
+- `aws-voclabs-secret-key`
+- `aws-voclabs-session-token`
 
-Pre-requisites:
+The pipeline also uses `set +x` to avoid shell command tracing while handling sensitive values.
 
-- Kubernetes cluster
-- `kubectl` installed locally
+Security considerations include:
 
-Use `kubectl` to run the application:
+- Keeping credentials outside the Git repository.
+- Using controlled network access through security groups.
+- Scanning container images with Trivy.
+- Separating infrastructure provisioning from application deployment.
+- Validating deployment health after synchronization.
 
-```
-kubectl apply -f https://github.com/aws-containers/retail-store-sample-app/releases/latest/download/kubernetes.yaml
-kubectl wait --for=condition=available deployments --all
-```
+## 9. Branching and Automation Strategy
 
-Get the URL for the frontend load balancer like so:
+The project uses GitHub branches with Jenkins Multibranch Pipeline integration.
 
-```
-kubectl get svc ui
-```
+The intended strategy is:
 
-To remove the application use `kubectl` again:
+| Workflow | Purpose |
+|---|---|
+| CI | Validate source changes through tests, image builds, and security scanning |
+| CD | Deploy approved application versions to the EKS environment |
+| GitHub Webhook | Trigger pipeline execution after repository updates |
 
-```
-kubectl delete -f https://github.com/aws-containers/retail-store-sample-app/releases/latest/download/kubernetes.yaml
-```
+During the end-to-end demonstration, the `ci/cd` branch is temporarily enabled for deployment validation alongside `main`.
 
-### Terraform
+The long-term strategy is to execute CI across development branches while controlling automatic deployment to the approved release branch.
 
-The following options are available to deploy the application using Terraform:
+## 10. Monitoring and Validation
 
-| Name                                             | Description                                                                                                     |
-| ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
-| [Amazon EKS](./terraform/eks/default/)           | Deploys the application to Amazon EKS using other AWS services for dependencies, such as RDS, DynamoDB etc.     |
-| [Amazon EKS (Minimal)](./terraform/eks/minimal/) | Deploys the application to Amazon EKS using in-cluster dependencies instead of RDS, DynamoDB etc.               |
-| [Amazon ECS](./terraform/ecs/default/)           | Deploys the application to Amazon ECS using other AWS services for dependencies, such as RDS, DynamoDB etc.     |
-| [AWS App Runner](./terraform/apprunner/)         | Deploys the application to AWS App Runner using other AWS services for dependencies, such as RDS, DynamoDB etc. |
+Pipeline and deployment validation are performed using:
 
-## Security
+- Jenkins stage results and console logs.
+- Unit test results.
+- Trivy scan reports.
+- Amazon ECR image repositories and image tags.
+- Amazon EKS cluster status.
+- Kubernetes deployment and pod status.
+- Helm release information.
+- Application availability through the exposed application endpoint.
 
-See [CONTRIBUTING](CONTRIBUTING.md#security-issue-notifications) for more information.
+These checks provide evidence that each delivery stage has executed as expected.
 
-## License
+## 11. End-to-End Demonstration
 
-This project is licensed under the MIT-0 License.
+The project demonstration follows this sequence:
 
-This package depends on and may incorporate or retrieve a number of third-party
-software packages (such as open source packages) at install-time or build-time
-or run-time ("External Dependencies"). The External Dependencies are subject to
-license terms that you must accept in order to use this package. If you do not
-accept all of the applicable license terms, you should not use this package. We
-recommend that you consult your company’s open source approval policy before
-proceeding.
+1. Open the deployed application and verify its availability.
+2. Perform an application operation and verify the corresponding data persistence.
+3. Inspect the AWS infrastructure, including EC2, security groups, EKS, ECR, and DynamoDB.
+4. Show the Terraform-managed infrastructure configuration.
+5. Push a controlled source repository change to GitHub.
+6. Show the GitHub Webhook triggering Jenkins.
+7. Follow the CI/CD stages in Jenkins.
+8. Verify the container images published to ECR.
+9. Verify the Kubernetes deployment and rollout in EKS.
+10. Reopen the application and confirm its availability.
+> CI/CD pipeline verification: automated build triggered by GitHub push.
 
-Provided below is a list of External Dependencies and the applicable license
-identification as indicated by the documentation associated with the External
-Dependencies as of Amazon's most recent review.
+## 12. Project Outcomes
 
-THIS INFORMATION IS PROVIDED FOR CONVENIENCE ONLY. AMAZON DOES NOT PROMISE THAT
-THE LIST OR THE APPLICABLE TERMS AND CONDITIONS ARE COMPLETE, ACCURATE, OR
-UP-TO-DATE, AND AMAZON WILL HAVE NO LIABILITY FOR ANY INACCURACIES. YOU SHOULD
-CONSULT THE DOWNLOAD SITES FOR THE EXTERNAL DEPENDENCIES FOR THE MOST COMPLETE
-AND UP-TO-DATE LICENSING INFORMATION.
+This project demonstrates how several DevOps practices can be integrated into a unified cloud delivery workflow:
 
-YOUR USE OF THE EXTERNAL DEPENDENCIES IS AT YOUR SOLE RISK. IN NO EVENT WILL
-AMAZON BE LIABLE FOR ANY DAMAGES, INCLUDING WITHOUT LIMITATION ANY DIRECT,
-INDIRECT, CONSEQUENTIAL, SPECIAL, INCIDENTAL, OR PUNITIVE DAMAGES (INCLUDING
-FOR ANY LOSS OF GOODWILL, BUSINESS INTERRUPTION, LOST PROFITS OR DATA, OR
-COMPUTER FAILURE OR MALFUNCTION) ARISING FROM OR RELATING TO THE EXTERNAL
-DEPENDENCIES, HOWEVER CAUSED AND REGARDLESS OF THE THEORY OF LIABILITY, EVEN
-IF AMAZON HAS BEEN ADVISED OF THE POSSIBILITY OF SUCH DAMAGES. THESE LIMITATIONS
-AND DISCLAIMERS APPLY EXCEPT TO THE EXTENT PROHIBITED BY APPLICABLE LAW.
+- Automated infrastructure provisioning.
+- Container-based application packaging.
+- Automated source validation.
+- Container security scanning.
+- Centralized container image management.
+- Kubernetes-based application deployment.
+- Automated deployment verification.
 
-MariaDB Community License - [LICENSE](https://mariadb.com/kb/en/mariadb-licenses/)
-MySQL Community Edition - [LICENSE](https://github.com/mysql/mysql-server/blob/8.0/LICENSE)
+The result is a practical demonstration of the integration between Infrastructure as Code, CI/CD automation, container technologies, and cloud-native orchestration.
+
+---
+
+**Project:** ShopOps DevOps Automation  
+**Cloud Provider:** Amazon Web Services (AWS)  
+**Container Orchestration:** Amazon EKS  
+**CI/CD Platform:** Jenkins  
+**Infrastructure as Code:** Terraform

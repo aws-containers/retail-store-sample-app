@@ -1,0 +1,8 @@
+# Automatically detect text files
+* text=auto
+
+# Keep Maven Wrapper files compatible with Linux
+mvnw text eol=lf
+
+# Keep shell scripts compatible with Linux
+*.sh text eol=lf

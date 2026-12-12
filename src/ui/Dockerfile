@@ -1,3 +1,4 @@
+# syntax=docker/dockerfile:1
 # Build Stage
 FROM public.ecr.aws/amazonlinux/amazonlinux:2023 AS build-env
 
@@ -18,12 +19,12 @@ WORKDIR /
 COPY .mvn .mvn
 COPY mvnw .
 COPY pom.xml .
-
-RUN ./mvnw dependency:go-offline -B -q
-
 COPY ./src ./src
 
-RUN ./mvnw -DskipTests package -q && \
+RUN --mount=type=cache,target=/root/.m2 \
+    mkdir -p /root/.m2/repository && \
+    rm -rf /root/.m2/repository/com/fasterxml/jackson/datatype/jackson-datatype-jsr310/2.21.6 && \
+    ./mvnw -U -B -DskipTests -Dmaven.wagon.http.retryHandler.count=5 package -q && \
     mv /target/ui-0.0.1-SNAPSHOT.jar /app.jar
 
 # Package Stage

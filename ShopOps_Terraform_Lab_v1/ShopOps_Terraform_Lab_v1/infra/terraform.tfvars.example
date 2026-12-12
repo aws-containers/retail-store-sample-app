@@ -1,0 +1,20 @@
+region             = "us-east-1"
+project_name       = "shopops"
+environment        = "lab"
+cluster_name       = "shopops-eks"
+kubernetes_version = "1.36"
+
+# IMPORTANT: use the exact pre-created role ARNs found in the Learner Lab IAM console.
+# The cluster role and the node role have different trust relationships.
+cluster_role_arn = "arn:aws:iam::123456789012:role/REPLACE-WITH-EKS-CLUSTER-ROLE"
+node_role_arn    = "arn:aws:iam::123456789012:role/REPLACE-WITH-EKS-NODE-ROLE"
+
+# Leave empty only if the node role already has the required EBS CSI policy.
+ebs_csi_role_arn = ""
+
+# Replace this with your own public IP followed by /32.
+cluster_endpoint_public_access_cidrs = ["203.0.113.10/32"]
+
+vpc_cidr          = "10.20.0.0/16"
+node_instance_type = "t3.medium"
+cart_table_name    = "Items"

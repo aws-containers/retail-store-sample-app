@@ -1,5 +1,6 @@
 services:
   cart:
+    image: malakrandji/retail-cart:v1
     build:
       context: .
     hostname: carts
