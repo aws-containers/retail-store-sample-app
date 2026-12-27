@@ -28,19 +28,19 @@ update can change one service's tag and redeploy only that service.
 `.github/workflows/end-to-end-app-flow.yaml` (**End-to-end app flow** in the Actions tab) runs the same
 stages on every push to `demo-baseline-v1` and on every pull request from a new branch:
 
-| Stage               | What happens                                                                      |
-| ------------------- | --------------------------------------------------------------------------------- |
-| Plan                | which components changed since the base (all with `rebuild_all`)                  |
-| Unit tests          | per changed component (`.github/scripts/unit-tests.sh`); a failure stops the flow |
-| Build and store     | image per changed component, pushed to GHCR                                       |
-| CVE scan            | Trivy report per image (`cve-results` artifact, table in the run summary)         |
-| Report to Linear    | `demo-baseline-v1` only, so pull requests do not open Linear issues               |
-| Version the images  | `v<date>-<run>` on `demo-baseline-v1`, `rc-b<run>-<sha>` on pull requests         |
-| Launch              | Torque starts the environment from this branch and hands its URL to Test          |
-| Test                | verification suite against that URL, scored against `MIN_PASS_RATE` (90%)         |
-| Promote and release | `demo-baseline-v1` only: images become `:baseline`, GitHub Release created        |
-| Ready to merge      | pull requests only: comment with URL, versions and results; label; merge gate     |
-| Flow summary        | always: one table on the run page with every stage and its result                 |
+| Stage               | What happens                                                                           |
+| ------------------- | -------------------------------------------------------------------------------------- |
+| Plan                | which components changed since the base (all with `rebuild_all`)                       |
+| Unit tests          | per changed component (`.github/scripts/unit-tests.sh`); a failure stops the flow      |
+| Build and store     | image per changed component, pushed to GHCR                                            |
+| CVE scan            | one job per component: `CVE scan (ui)`, …; Trivy report in `cve-<component>`           |
+| Version the images  | `v<date>-<run>` on `demo-baseline-v1`, `rc-b<run>-<sha>` on pull requests              |
+| Launch              | Torque starts the environment from this branch and hands its URL to Test               |
+| Test                | verification suite against that URL, scored against `MIN_PASS_RATE` (90%)              |
+| Report to Linear    | after Test, `demo-baseline-v1` only: one job per component, plus one for GitHub alerts |
+| Promote and release | `demo-baseline-v1` only: images become `:baseline`, GitHub Release created             |
+| Ready to merge      | pull requests only: comment with URL, versions and results; label; merge gate          |
+| Flow summary        | always: one table on the run page with every stage and its result                      |
 
 Every environment deploys the **latest version of each component**: the ones the branch changed at
 this run's version, every other one at `:baseline`, which is the newest release that included it.

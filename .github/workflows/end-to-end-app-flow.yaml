@@ -166,12 +166,17 @@ jobs:
           cache-to: type=gha,mode=max,scope=${{ matrix.name }}
 
   scan-images:
-    name: CVE scan
+    name: CVE scan (${{ matrix.name }})
     needs: [plan, build]
     if: ${{ needs.plan.outputs.matrix != '[]' && needs.build.result == 'success' }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.matrix) }}
     env:
-      MATRIX: ${{ needs.plan.outputs.matrix }}
+      NAME: ${{ matrix.name }}
+      REF: ${{ matrix.ref }}
       FAIL_ON: ${{ vars.CVE_FAIL_SEVERITY }}
       TRIVY_IMAGE: aquasec/trivy:0.77.0
     steps:
@@ -184,61 +189,39 @@ jobs:
           path: ${{ runner.temp }}/trivy-cache
           key: trivy-db-${{ steps.week.outputs.week }}
           restore-keys: trivy-db-
-      - name: Scan each image this run built
+      - name: Scan the image
         run: |
           mkdir -p cve-results
+          docker run --rm -v "$RUNNER_TEMP/trivy-cache:/root/.cache/trivy" "$TRIVY_IMAGE" image \
+            --quiet --scanners vuln --format json --timeout 15m "$REF" > "cve-results/$NAME.json"
           {
-            echo "### CVEs in images built by this run"
+            echo "### CVEs in $NAME"
             echo ""
-            echo "| Image | Critical | High | Medium | Low | Fixable |"
-            echo "| --- | --- | --- | --- | --- | --- |"
-          } >> "$GITHUB_STEP_SUMMARY"
-          status=0
-          while read -r name ref; do
-            docker run --rm -v "$RUNNER_TEMP/trivy-cache:/root/.cache/trivy" "$TRIVY_IMAGE" image \
-              --quiet --scanners vuln --format json --timeout 15m "$ref" > "cve-results/$name.json"
-            row=$(jq -r --arg n "$name" '[.Results[]?.Vulnerabilities[]?] as $v
-              | "| \($n) | \([$v[]|select(.Severity=="CRITICAL")]|length) | \([$v[]|select(.Severity=="HIGH")]|length)"
+            echo "\`$REF\`"
+            echo ""
+            echo "| Critical | High | Medium | Low | Fixable |"
+            echo "| --- | --- | --- | --- | --- |"
+            jq -r '[.Results[]?.Vulnerabilities[]?] as $v
+              | "| \([$v[]|select(.Severity=="CRITICAL")]|length) | \([$v[]|select(.Severity=="HIGH")]|length)"
               + " | \([$v[]|select(.Severity=="MEDIUM")]|length) | \([$v[]|select(.Severity=="LOW")]|length)"
-              + " | \([$v[]|select(.FixedVersion != null and .FixedVersion != "")]|length) |"' "cve-results/$name.json")
-            echo "$row" >> "$GITHUB_STEP_SUMMARY"
-            if [ -n "$FAIL_ON" ]; then
-              blocking=$(jq --arg s "$FAIL_ON" '[.Results[]?.Vulnerabilities[]?
-                | select((.Severity as $x | ($s | split(",") | index($x))) and (.FixedVersion // "") != "")] | length' \
-                "cve-results/$name.json")
-              if [ "$blocking" -gt 0 ]; then
-                echo "::error::$name has $blocking fixable $FAIL_ON CVEs"
-                status=1
-              fi
+              + " | \([$v[]|select(.FixedVersion != null and .FixedVersion != "")]|length) |"' "cve-results/$NAME.json"
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ -n "$FAIL_ON" ]; then
+            blocking=$(jq --arg s "$FAIL_ON" '[.Results[]?.Vulnerabilities[]?
+              | select((.Severity as $x | ($s | split(",") | index($x))) and (.FixedVersion // "") != "")] | length' \
+              "cve-results/$NAME.json")
+            if [ "$blocking" -gt 0 ]; then
+              echo "::error::$NAME has $blocking fixable $FAIL_ON CVEs"
+              exit 1
             fi
-          done < <(jq -r '.[] | "\(.name) \(.ref)"' <<< "$MATRIX")
-          exit "$status"
-      - name: Upload the scan results
+          fi
+      - name: Upload the scan result
         if: ${{ always() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: cve-results
+          name: cve-${{ matrix.name }}
           path: cve-results
           retention-days: 30
-
-  cve-to-linear:
-    name: Report to Linear
-    needs: [plan, scan-images]
-    # Only when this run pushed new baseline images: the container scan and the repo's GitHub
-    # alerts go to its Linear project. Pull request builds never touch Linear.
-    if: >-
-      ${{ always() && needs.plan.outputs.update_baseline == 'true'
-      && (needs.scan-images.result == 'success' || needs.scan-images.result == 'failure') }}
-    permissions:
-      contents: read
-      security-events: read # code scanning alerts
-    uses: knadendla/demo-todo-items/.github/workflows/report-cves-to-linear.yml@01b31857f1d9df4cfb60fdbef4ecce562ea34724 # main
-    with:
-      repo: retail-store-sample-app
-      tools_ref: 01b31857f1d9df4cfb60fdbef4ecce562ea34724
-    secrets:
-      LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
-      SECURITY_ALERTS_TOKEN: ${{ secrets.SECURITY_ALERTS_TOKEN }}
 
   tag:
     name: Version the images
@@ -486,6 +469,50 @@ jobs:
           torque_hostname: ${{ vars.TORQUE_HOSTNAME || 'portal.qtorque.io' }}
           environment_id: ${{ env.ENV_ID }}
 
+  cve-to-linear:
+    name: Report to Linear (${{ matrix.name }})
+    needs: [plan, scan-images, test]
+    # demo-baseline-v1 only, after the end-to-end test passed: each component's CVE scan goes to its
+    # own Linear issue. When a scan blocks the flow (CVE_FAIL_SEVERITY) the test never runs, so the
+    # findings are reported right away. Pull requests never touch Linear.
+    if: >-
+      ${{ always() && needs.plan.outputs.update_baseline == 'true' && needs.plan.outputs.matrix != '[]'
+      && (needs.test.result == 'success' || needs.scan-images.result == 'failure') }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    permissions:
+      contents: read
+      security-events: read # code scanning alerts
+    uses: knadendla/demo-todo-items/.github/workflows/report-cves-to-linear.yml@01b31857f1d9df4cfb60fdbef4ecce562ea34724 # main
+    with:
+      repo: retail-store-sample-app
+      artifact: cve-${{ matrix.name }}
+      github_alerts: false
+      tools_ref: 01b31857f1d9df4cfb60fdbef4ecce562ea34724
+    secrets:
+      LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
+
+  alerts-to-linear:
+    name: Report to Linear (GitHub alerts)
+    needs: [plan, scan-images, test]
+    # The repo's Dependabot, code scanning (CodeQL) and secret scanning alerts, once per baseline run.
+    if: >-
+      ${{ always() && needs.plan.outputs.update_baseline == 'true'
+      && (needs.test.result == 'success' || needs.scan-images.result == 'failure') }}
+    permissions:
+      contents: read
+      security-events: read # code scanning alerts
+    uses: knadendla/demo-todo-items/.github/workflows/report-cves-to-linear.yml@01b31857f1d9df4cfb60fdbef4ecce562ea34724 # main
+    with:
+      repo: retail-store-sample-app
+      artifact: ""
+      tools_ref: 01b31857f1d9df4cfb60fdbef4ecce562ea34724
+    secrets:
+      LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
+      SECURITY_ALERTS_TOKEN: ${{ secrets.SECURITY_ALERTS_TOKEN }}
+
   release:
     name: Promote and release
     needs: [plan, build, scan-images, tag, launch, test]
@@ -620,7 +647,7 @@ jobs:
               cat gates/env-tests-branch/versions.md
               echo ""
             fi
-            echo "Unit tests: \`$UNIT\` · Build: \`$BUILD\` · CVE scan: \`$SCAN\` (report in the \`cve-results\` artifact)"
+            echo "Unit tests: \`$UNIT\` · Build: \`$BUILD\` · CVE scan: \`$SCAN\` (reports in the \`cve-<component>\` artifacts)"
             if [ ${#reasons[@]} -gt 0 ]; then
               echo ""
               echo "**Blocking:**"
@@ -657,6 +684,7 @@ jobs:
         build,
         scan-images,
         cve-to-linear,
+        alerts-to-linear,
         tag,
         launch,
         test,
@@ -689,11 +717,12 @@ jobs:
             row "1. Plan" plan "which components changed"
             row "2. Unit tests" unit-tests "per changed component"
             row "3. Build and store" build "images pushed to GHCR"
-            row "4. CVE scan" scan-images "Trivy report in the \`cve-results\` artifact"
-            row "5. Report to Linear" cve-to-linear "demo-baseline-v1 only"
-            row "6. Version the images" tag "${VERSION:-no new images}"
-            row "7. Launch" launch "$mode"
-            row "8. Test" test "verification suite, merge bar ${MIN_PASS_RATE:-90}%"
+            row "4. CVE scan" scan-images "one job per component, reports in \`cve-<component>\` artifacts"
+            row "5. Version the images" tag "${VERSION:-no new images}"
+            row "6. Launch" launch "$mode"
+            row "7. Test" test "verification suite, merge bar ${MIN_PASS_RATE:-90}%"
+            row "8. Report to Linear" cve-to-linear "per component, demo-baseline-v1 only, after the test"
+            row "8. Report to Linear (GitHub alerts)" alerts-to-linear "Dependabot, CodeQL, secret scanning"
             row "9. Promote and release" release "demo-baseline-v1 only"
             row "9. Ready to merge" ready-to-merge "pull requests only"
           } >> "$GITHUB_STEP_SUMMARY"
