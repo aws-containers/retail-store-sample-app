@@ -186,7 +186,7 @@ grains:
         post-helm-install:
           source:
             store: retail-store-sample-app
-            path: torque/scripts/get-service-url.sh
+            path: blueprints/scripts/get-service-url.sh
           arguments: "retail-{{ envId | downcase }} ui 80"
           outputs:
             - url

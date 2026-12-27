@@ -105,7 +105,7 @@ jobs:
           REBUILD_ALL: ${{ inputs.rebuild_all }}
         run: |
           if [ "$REBUILD_ALL" = "true" ]; then export BASE_REF=""; fi # empty BASE_REF builds everything
-          ./torque/scripts/plan-builds.sh torque/components.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          ./.github/scripts/plan-builds.sh .github/scripts/components.txt | tee -a "$GITHUB_STEP_SUMMARY"
 
   unit-tests:
     name: Unit tests (${{ matrix.name }})
@@ -122,10 +122,10 @@ jobs:
         with:
           persist-credentials: false
       - name: Run the unit tests
-        # torque/scripts/unit-tests.sh says which tests each component has; a failure stops the build
+        # .github/scripts/unit-tests.sh says which tests each component has; a failure stops the build
         env:
           COMPONENT: ${{ matrix.name }}
-        run: ./torque/scripts/unit-tests.sh "$COMPONENT"
+        run: ./.github/scripts/unit-tests.sh "$COMPONENT"
 
   build:
     name: Build and store (${{ matrix.name }})
@@ -320,7 +320,7 @@ jobs:
           IMAGE_REPOSITORY: ${{ needs.plan.outputs.image_repository }}
         run: |
           mkdir -p env-test-results
-          torque/scripts/deploy-versions.sh torque/components.txt "$VARIANT" | tee env-test-results/versions.md
+          .github/scripts/deploy-versions.sh .github/scripts/components.txt "$VARIANT" | tee env-test-results/versions.md
           { echo "### Versions deployed to the $VARIANT environment"; cat env-test-results/versions.md; } >> "$GITHUB_STEP_SUMMARY"
       - name: Launch environment (placeholder until Torque is connected)
         id: simulate
@@ -411,7 +411,7 @@ jobs:
           MIN_PASS_RATE: ${{ vars.MIN_PASS_RATE || '90' }}
         run: |
           mkdir -p env-test-results
-          torque/scripts/pass-rate.sh env-test-results/results.json "$MIN_PASS_RATE" "$VARIANT" "$APP_URL" \
+          .github/scripts/pass-rate.sh env-test-results/results.json "$MIN_PASS_RATE" "$VARIANT" "$APP_URL" \
             env-test-results/gate.json | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Add test results to the summary
         if: ${{ always() && steps.url.outcome == 'success' }}
@@ -492,7 +492,7 @@ jobs:
           {
             echo "Baseline images built from \`$SHA\` and promoted to \`:baseline\`."
             echo ""
-            echo "- Unit tests: passed (see torque/scripts/unit-tests.sh for what each component runs)"
+            echo "- Unit tests: passed (see .github/scripts/unit-tests.sh for what each component runs)"
             echo "- CVE scan: $SCAN_RESULT (findings are reported to Linear)"
             echo "- Environment tests: $tests"
             echo ""

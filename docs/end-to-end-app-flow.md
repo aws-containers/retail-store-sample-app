@@ -1,4 +1,4 @@
-# Torque ephemeral environments
+# End-to-end app flow
 
 `blueprints/retail-store-sample-app.yaml` is a [Quali Torque](https://docs.qtorque.io)
 blueprint that deploys the retail store sample into its own Kubernetes
@@ -28,21 +28,21 @@ update can change one service's tag and redeploy only that service.
 `.github/workflows/torque-ephemeral.yaml` (**End-to-end app flow** in the Actions tab) runs the same
 stages on every push to `demo-baseline-v1` and on every pull request from a new branch:
 
-| Stage               | What happens                                                                     |
-| ------------------- | -------------------------------------------------------------------------------- |
-| Plan                | which components changed since the base (all with `rebuild_all`)                 |
-| Unit tests          | per changed component (`torque/scripts/unit-tests.sh`); a failure stops the flow |
-| Build and store     | image per changed component, pushed to GHCR                                      |
-| CVE scan            | Trivy report per image (`cve-results` artifact, table in the run summary)        |
-| Report to Linear    | `demo-baseline-v1` only, so pull requests do not open Linear issues              |
-| Version the images  | `v<date>-<run>` on `demo-baseline-v1`, `rc-b<run>-<sha>` on pull requests        |
-| Launch and test     | Torque environment + verification suite UI tests (see below)                     |
-| Promote and release | `demo-baseline-v1` only: images become `:baseline`, GitHub Release created       |
-| Ready to merge      | pull requests only: comment with URL, versions and results; label; merge gate    |
+| Stage               | What happens                                                                      |
+| ------------------- | --------------------------------------------------------------------------------- |
+| Plan                | which components changed since the base (all with `rebuild_all`)                  |
+| Unit tests          | per changed component (`.github/scripts/unit-tests.sh`); a failure stops the flow |
+| Build and store     | image per changed component, pushed to GHCR                                       |
+| CVE scan            | Trivy report per image (`cve-results` artifact, table in the run summary)         |
+| Report to Linear    | `demo-baseline-v1` only, so pull requests do not open Linear issues               |
+| Version the images  | `v<date>-<run>` on `demo-baseline-v1`, `rc-b<run>-<sha>` on pull requests         |
+| Launch and test     | Torque environment + verification suite UI tests (see below)                      |
+| Promote and release | `demo-baseline-v1` only: images become `:baseline`, GitHub Release created        |
+| Ready to merge      | pull requests only: comment with URL, versions and results; label; merge gate     |
 
 Every environment deploys the **latest version of each component**: the ones the branch changed at
 this run's version, every other one at `:baseline`, which is the newest release that included it.
-`torque/scripts/deploy-versions.sh` prints that list (run summary and PR comment).
+`.github/scripts/deploy-versions.sh` prints that list (run summary and PR comment).
 
 **Until Torque is connected** (`TORQUE_SPACE` unset), "Launch and test" is a placeholder: it lists
 the versions, prints the blueprint and inputs it would launch, and records a simulated pass, so the
@@ -51,8 +51,8 @@ and runs the suite.
 
 ## Workflow
 
-1. `torque/scripts/plan-builds.sh` compares the branch with its base and
-   builds only the services listed in `torque/components.txt` whose sources
+1. `.github/scripts/plan-builds.sh` compares the branch with its base and
+   builds only the services listed in `.github/scripts/components.txt` whose sources
    changed, plus any service that has no baseline image yet.
 2. Pushes to `demo-baseline-v1` also tag what they build as `baseline`. Pull
    requests deploy their own images for the services they changed and the
