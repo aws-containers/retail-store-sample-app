@@ -7951,8 +7951,8 @@ __metadata:
   linkType: hard
 
 "nestjs-otel@npm:^8.1.1":
-  version: 8.1.1
-  resolution: "nestjs-otel@npm:8.1.1"
+  version: 8.1.2
+  resolution: "nestjs-otel@npm:8.1.2"
   dependencies:
     "@opentelemetry/api": "npm:^1.9.0"
     "@opentelemetry/host-metrics": "npm:^0.38.0"
@@ -7960,7 +7960,7 @@ __metadata:
     "@nestjs/common": ">= 11 < 13"
     "@nestjs/core": ">= 11 < 13"
     rxjs: ^7.1.0
-  checksum: 10c0/7b96d305878042185862e9351fea23bf04f0e1d919f63a568f3d3c51d0241efb4021b804f0863907569ff5c4d6dd64a8380e31a07445b0aa522019eaaca5a89c
+  checksum: 10c0/cc16699d56bae17cd322a73954e97d8359281f0de3e0e7528ee822f5fe11fc2fb47005f68dc59164b455426cda307706bb798ccb66e735150f70329ed13879c5
   languageName: node
   linkType: hard
 
