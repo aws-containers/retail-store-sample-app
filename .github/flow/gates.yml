@@ -1,0 +1,47 @@
+# Gates of the end-to-end app flow: the checks that can stop a change.
+# How they work: https://github.com/knadendla/demo-todo-items/blob/main/docs/app-flow.md#gates
+#
+# on_fail:  block = cannot merge (pull request) / not released (demo-baseline-v1)
+#           hold  = a pull request waits for approval on merge-approval, then merges
+#           warn  = only reported
+# Unit tests always run first and always block. Switch any gate off with `enabled: false`.
+
+gates:
+  # No new security issues while the old ones are fixed: what Linear already tracks is known work.
+  - name: New CVEs
+    kind: new-cves # in each CVE scan job: a fixable CVE that the component's Linear issue does not list
+    severity: CRITICAL,HIGH
+    mode: new # new = only CVEs Linear does not track yet; any = every fixable CVE
+    on_fail: block
+
+  - name: New vulnerable dependencies
+    kind: new-dependency-vulns # dependencies the change adds that have known vulnerabilities
+    severity: critical,high
+    on_fail: block
+
+  # The environment Launch started, tested with the shared verification suite.
+  - name: UI tests
+    kind: verification-suite
+    types: ui
+    min_pass_rate: 90
+    on_fail: hold
+
+  - name: API tests
+    kind: verification-suite
+    types: api
+    min_pass_rate: 90
+    on_fail: hold
+
+  # Open security issues in Linear for this app (pull requests; only warns on demo-baseline-v1).
+  # A pull request that names one of the issues (e.g. KIS-78) in its title or branch is a fix and passes.
+  - name: Open security issues
+    kind: linear
+    max_open: critical=10,high=20
+    on_fail: warn # report only for now; set block to enforce
+
+  # This repo's own Cypress suite, on manual runs with test_scope all.
+  - name: Cypress e2e
+    kind: command
+    run: bash src/e2e/scripts/run-docker.sh "$APP_URL"
+    full_scope_only: true
+    on_fail: hold

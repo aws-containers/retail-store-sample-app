@@ -59,10 +59,10 @@ jobs:
       issues: write # the label
       security-events: read # code scanning alerts for Linear
       actions: write # test results between jobs; start the baseline run after a merge
-    uses: knadendla/demo-todo-items/.github/workflows/app-flow.yml@9448688a735a7ba77529c25176f9e238efc0508a # main
+    uses: knadendla/demo-todo-items/.github/workflows/app-flow.yml@e2b5e09f98ec958467548594a2086be0627112d9 # feat/named-gates (test)
     secrets: inherit
     with:
-      tools_ref: 9448688a735a7ba77529c25176f9e238efc0508a
+      tools_ref: e2b5e09f98ec958467548594a2086be0627112d9 # feat/named-gates (test)
       # what is specific to this app
       app: retail-store-sample-app
       env_prefix: retail
