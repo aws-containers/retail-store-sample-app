@@ -36,18 +36,20 @@ stages on every push to `demo-baseline-v1` and on every pull request from a new 
 | CVE scan            | Trivy report per image (`cve-results` artifact, table in the run summary)         |
 | Report to Linear    | `demo-baseline-v1` only, so pull requests do not open Linear issues               |
 | Version the images  | `v<date>-<run>` on `demo-baseline-v1`, `rc-b<run>-<sha>` on pull requests         |
-| Launch and test     | Torque environment + verification suite UI tests (see below)                      |
+| Launch              | Torque starts the environment from this branch and hands its URL to Test          |
+| Test                | verification suite against that URL, scored against `MIN_PASS_RATE` (90%)         |
 | Promote and release | `demo-baseline-v1` only: images become `:baseline`, GitHub Release created        |
 | Ready to merge      | pull requests only: comment with URL, versions and results; label; merge gate     |
+| Flow summary        | always: one table on the run page with every stage and its result                 |
 
 Every environment deploys the **latest version of each component**: the ones the branch changed at
 this run's version, every other one at `:baseline`, which is the newest release that included it.
 `.github/scripts/deploy-versions.sh` prints that list (run summary and PR comment).
 
-**Until Torque is connected** (`TORQUE_SPACE` unset), "Launch and test" is a placeholder: it lists
-the versions, prints the blueprint and inputs it would launch, and records a simulated pass, so the
-whole flow runs green end to end. Set the Torque settings below and the same job deploys for real
-and runs the suite.
+**Until Torque is connected** (`TORQUE_SPACE` unset), Launch and Test are placeholders: Launch lists
+the versions and prints the blueprint and inputs it would start, and Test records a simulated pass,
+so the whole flow runs green end to end. Set the Torque settings below and the same jobs deploy and
+test for real.
 
 ## Workflow
 

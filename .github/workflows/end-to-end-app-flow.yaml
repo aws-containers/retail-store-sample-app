@@ -286,11 +286,11 @@ jobs:
             echo "- \`$versioned\`" >> "$GITHUB_STEP_SUMMARY"
           done
 
-  environment:
-    name: Launch and test (${{ matrix.variant }})
+  launch:
+    name: Launch (${{ matrix.variant }})
     needs: [plan, build, tag]
-    # With Torque connected this deploys the blueprint and runs the verification suite. Until then
-    # (TORQUE_SPACE unset) the launch and the tests are placeholders that only print what would run.
+    # Deploys the blueprint with Torque and hands the URL to the test job. Until Torque is connected
+    # (TORQUE_SPACE unset) it is a placeholder that prints what it would launch.
     if: >-
       ${{ always() && needs.plan.result == 'success'
       && (needs.build.result == 'success' || needs.build.result == 'skipped')
@@ -305,7 +305,6 @@ jobs:
         variant: ${{ fromJSON(needs.plan.outputs.variants) }}
     env:
       VARIANT: ${{ matrix.variant }}
-      TORQUE: ${{ vars.TORQUE_SPACE != '' }}
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -319,25 +318,22 @@ jobs:
           VERSION: ${{ needs.tag.outputs.version }}
           IMAGE_REPOSITORY: ${{ needs.plan.outputs.image_repository }}
         run: |
-          mkdir -p env-test-results
-          .github/scripts/deploy-versions.sh .github/scripts/components.txt "$VARIANT" | tee env-test-results/versions.md
-          { echo "### Versions deployed to the $VARIANT environment"; cat env-test-results/versions.md; } >> "$GITHUB_STEP_SUMMARY"
+          mkdir -p env-launch
+          .github/scripts/deploy-versions.sh .github/scripts/components.txt "$VARIANT" | tee env-launch/versions.md
+          { echo "### Versions deployed to the $VARIANT environment"; cat env-launch/versions.md; } >> "$GITHUB_STEP_SUMMARY"
       - name: Launch environment (placeholder until Torque is connected)
-        id: simulate
         if: ${{ vars.TORQUE_SPACE == '' }}
         env:
           BRANCH: ${{ github.head_ref || github.ref_name }}
+          ENV_NAME: retail-${{ needs.plan.outputs.build_tag }}-${{ matrix.variant }}
           INPUTS: ${{ matrix.variant == 'baseline' && needs.plan.outputs.baseline_inputs || needs.plan.outputs.component_inputs }}
         run: |
           echo "Would start Torque blueprint retail-store-sample-app from branch $BRANCH"
-          echo "  environment: retail-${{ needs.plan.outputs.build_tag }}-$VARIANT"
+          echo "  environment: $ENV_NAME"
           echo "  inputs:      $INPUTS"
-          echo "Would run the verification suite UI tests against its app_url"
-          echo "Torque is not connected (TORQUE_SPACE unset): recording a simulated pass"
           jq -n --arg v "$VARIANT" '{variant: $v, url: "not deployed (Torque not connected)",
-            passed: 0, failed: 0, flaky: 0, skipped: 0, ran: 0, rate: 100, min: 0, ok: true, simulated: true}' \
-            > env-test-results/gate.json
-          echo "**$VARIANT**: launch and tests simulated; connect Torque to deploy and test for real" >> "$GITHUB_STEP_SUMMARY"
+            environment_id: "", simulated: true}' > env-launch/launch.json
+          echo "**$VARIANT**: launch simulated; connect Torque to deploy for real" >> "$GITHUB_STEP_SUMMARY"
       - name: Start environment
         id: start
         if: ${{ vars.TORQUE_SPACE != '' }}
@@ -359,7 +355,6 @@ jobs:
             registry_password=${{ github.token }},
             ${{ matrix.variant == 'baseline' && needs.plan.outputs.baseline_inputs || needs.plan.outputs.component_inputs }}
       - name: Read the store URL from the environment outputs
-        id: url
         if: ${{ vars.TORQUE_SPACE != '' }}
         env:
           DETAILS: ${{ steps.start.outputs.environment_details }}
@@ -370,11 +365,62 @@ jobs:
             echo "::error::app_url output not found in the environment details"
             exit 1
           fi
-          echo "APP_URL=$APP_URL" >> "$GITHUB_ENV"
+          jq -n --arg v "$VARIANT" --arg u "$APP_URL" --arg id "$ENV_ID" \
+            '{variant: $v, url: $u, environment_id: $id, simulated: false}' > env-launch/launch.json
           echo "### $VARIANT environment: $APP_URL" >> "$GITHUB_STEP_SUMMARY"
           echo "Environment ID: \`$ENV_ID\`" >> "$GITHUB_STEP_SUMMARY"
+      - name: Hand the environment to the test job
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: env-launch-${{ matrix.variant }}
+          path: env-launch
+          retention-days: 14
+
+  test:
+    name: Test (${{ matrix.variant }})
+    needs: [plan, launch]
+    # Runs the verification suite against the launched environment and scores it against
+    # MIN_PASS_RATE. Until Torque is connected it is a placeholder that records a simulated pass.
+    if: >-
+      ${{ always() && needs.plan.result == 'success'
+      && needs.launch.result != 'skipped' && needs.launch.result != 'cancelled' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: ${{ fromJSON(needs.plan.outputs.variants) }}
+    env:
+      VARIANT: ${{ matrix.variant }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Get the launched environment
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: env-launch-${{ matrix.variant }}
+          path: env-launch
+      - name: Read the environment URL
+        run: |
+          {
+            echo "APP_URL=$(jq -r .url env-launch/launch.json)"
+            echo "ENV_ID=$(jq -r .environment_id env-launch/launch.json)"
+            echo "SIMULATED=$(jq -r .simulated env-launch/launch.json)"
+          } >> "$GITHUB_ENV"
+          mkdir -p env-test-results
+          cp env-launch/versions.md env-test-results/
+      - name: Run UI tests (placeholder until Torque is connected)
+        if: ${{ env.SIMULATED == 'true' }}
+        run: |
+          echo "Would run the verification suite UI and API tests against the $VARIANT environment"
+          jq -n --arg v "$VARIANT" --arg u "$APP_URL" '{variant: $v, url: $u, passed: 0, failed: 0,
+            flaky: 0, skipped: 0, ran: 0, rate: 100, min: 0, ok: true, simulated: true}' > env-test-results/gate.json
+          echo "**$VARIANT**: tests simulated; connect Torque to test for real" >> "$GITHUB_STEP_SUMMARY"
       - name: Check out the environment test suite
-        if: ${{ vars.TORQUE_SPACE != '' }}
+        if: ${{ env.SIMULATED != 'true' }}
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: ${{ vars.ENV_TESTS_REPOSITORY || 'knadendla/demo-verification-suite' }}
@@ -382,7 +428,7 @@ jobs:
           path: env-tests-src
           persist-credentials: false
       - name: Install Playwright
-        if: ${{ vars.TORQUE_SPACE != '' }}
+        if: ${{ env.SIMULATED != 'true' }}
         working-directory: env-tests-src/env-tests
         env:
           TEST_TYPES: ${{ inputs.test_types || 'both' }}
@@ -392,7 +438,8 @@ jobs:
             npx playwright install --with-deps chromium
           fi
       - name: Run UI and API tests
-        if: ${{ vars.TORQUE_SPACE != '' }}
+        id: suite
+        if: ${{ env.SIMULATED != 'true' }}
         working-directory: env-tests-src/env-tests
         env:
           COMPONENTS: >-
@@ -406,40 +453,30 @@ jobs:
           ./run.sh --repo retail-store-sample-app --url "$APP_URL" --components "$COMPONENTS" --types "$TEST_TYPES" \
             || echo "::warning::Some environment tests failed (exit $?); scoring the pass rate"
       - name: Check the pass rate against the merge bar
-        if: ${{ always() && steps.url.outcome == 'success' }}
+        if: ${{ always() && env.SIMULATED != 'true' && steps.suite.outcome != 'skipped' }}
         env:
           MIN_PASS_RATE: ${{ vars.MIN_PASS_RATE || '90' }}
         run: |
-          mkdir -p env-test-results
           .github/scripts/pass-rate.sh env-test-results/results.json "$MIN_PASS_RATE" "$VARIANT" "$APP_URL" \
             env-test-results/gate.json | tee -a "$GITHUB_STEP_SUMMARY"
-      - name: Add test results to the summary
-        if: ${{ always() && steps.url.outcome == 'success' }}
-        run: |
           if [ -f env-test-results/summary.md ]; then
             cat env-test-results/summary.md >> "$GITHUB_STEP_SUMMARY"
           fi
       - name: Upload the test report
-        if: ${{ always() && (steps.url.outcome == 'success' || steps.simulate.outcome == 'success') }}
+        if: ${{ always() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: env-tests-${{ matrix.variant }}
           path: env-test-results
           retention-days: 14
       - name: Run Cypress end-to-end tests against the environment
-        if: ${{ vars.TORQUE_SPACE != '' && inputs.test_scope == 'all' }}
+        if: ${{ env.SIMULATED != 'true' && inputs.test_scope == 'all' }}
         run: bash src/e2e/scripts/run-docker.sh "$APP_URL"
-      - name: Record the test result
-        if: ${{ always() && steps.url.outcome == 'success' }}
-        env:
-          STATUS: ${{ job.status }}
-        run: |
-          echo "$VARIANT tests: $STATUS" >> "$GITHUB_STEP_SUMMARY"
       - name: End environment
         # Environments stay up for their duration so the URL can be tested by hand; Torque ends them.
         # Set KEEP_ENVIRONMENTS=false, or untick keep_environment on a manual run, to end them now.
         if: >-
-          ${{ always() && steps.start.outputs.environment_id != ''
+          ${{ always() && env.ENV_ID != ''
           && (vars.KEEP_ENVIRONMENTS == 'false'
               || (github.event_name == 'workflow_dispatch' && !inputs.keep_environment)) }}
         uses: QualiTorque/torque-end-environment@b14506258395ec40de22df993cf2704965ace52a # v1.0.1
@@ -447,15 +484,15 @@ jobs:
           space: ${{ vars.TORQUE_SPACE }}
           torque_token: ${{ secrets.TORQUE_TOKEN }}
           torque_hostname: ${{ vars.TORQUE_HOSTNAME || 'portal.qtorque.io' }}
-          environment_id: ${{ steps.start.outputs.environment_id }}
+          environment_id: ${{ env.ENV_ID }}
 
   release:
     name: Promote and release
-    needs: [plan, build, scan-images, tag, environment]
+    needs: [plan, build, scan-images, tag, launch, test]
     # demo-baseline-v1 only, after the environment tests pass (simulated while Torque is not connected).
     if: >-
       ${{ always() && needs.plan.outputs.update_baseline == 'true' && needs.tag.result == 'success'
-      && needs.environment.result == 'success' }}
+      && needs.launch.result == 'success' && needs.test.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write # create the release and its tag
@@ -463,7 +500,7 @@ jobs:
     env:
       MATRIX: ${{ needs.plan.outputs.matrix }}
       VERSION: ${{ needs.tag.outputs.version }}
-      ENV_RESULT: ${{ needs.environment.result }}
+      ENV_RESULT: ${{ needs.test.result }}
       TORQUE_SPACE: ${{ vars.TORQUE_SPACE }}
       SCAN_RESULT: ${{ needs.scan-images.result }}
       GH_TOKEN: ${{ github.token }}
@@ -507,7 +544,7 @@ jobs:
 
   ready-to-merge:
     name: Ready to merge
-    needs: [plan, unit-tests, build, scan-images, environment]
+    needs: [plan, unit-tests, build, scan-images, launch, test]
     # Runs on every pull request, whatever happened before it, so that a required "Ready to merge"
     # check can never be satisfied by a skipped job. It passes only when the CVE scan did not fail
     # and the branch environment's tests reached MIN_PASS_RATE.
@@ -530,7 +567,7 @@ jobs:
       UNIT: ${{ needs.unit-tests.result }}
       BUILD: ${{ needs.build.result }}
       SCAN: ${{ needs.scan-images.result }}
-      ENV_RESULT: ${{ needs.environment.result }}
+      ENV_RESULT: launch ${{ needs.launch.result }}, test ${{ needs.test.result }}
       TORQUE_SPACE: ${{ vars.TORQUE_SPACE }}
     steps:
       - name: Collect the environment results
@@ -610,3 +647,53 @@ jobs:
             for r in "${reasons[@]}"; do echo "::error::$r"; done
             exit 1
           fi
+
+  summary:
+    name: Flow summary
+    needs:
+      [
+        plan,
+        unit-tests,
+        build,
+        scan-images,
+        cve-to-linear,
+        tag,
+        launch,
+        test,
+        release,
+        ready-to-merge,
+      ]
+    # One table on the run page: every stage of the flow and how it ended.
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Write the flow summary
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+          VERSION: ${{ needs.tag.outputs.version }}
+          CHANGED: ${{ needs.plan.outputs.changed }}
+          TORQUE_SPACE: ${{ vars.TORQUE_SPACE }}
+          MIN_PASS_RATE: ${{ vars.MIN_PASS_RATE || '90' }}
+        run: |
+          icon() { case "$1" in success) echo "✅ passed";; failure) echo "❌ failed";; cancelled) echo "⏹ cancelled";; *) echo "➖ skipped";; esac; }
+          row() { echo "| $1 | $(icon "$(jq -r --arg j "$2" '.[$j].result' <<< "$NEEDS")") | $3 |"; }
+          mode="placeholder (Torque not connected)"
+          [ -n "$TORQUE_SPACE" ] && mode="Torque space \`$TORQUE_SPACE\`"
+          {
+            echo "## End-to-end app flow"
+            echo ""
+            echo "Branch \`${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}\` · event \`$GITHUB_EVENT_NAME\` · changed: \`${CHANGED:-none}\` · version: \`${VERSION:-none}\`"
+            echo ""
+            echo "| Stage | Result | Notes |"
+            echo "| --- | --- | --- |"
+            row "1. Plan" plan "which components changed"
+            row "2. Unit tests" unit-tests "per changed component"
+            row "3. Build and store" build "images pushed to GHCR"
+            row "4. CVE scan" scan-images "Trivy report in the \`cve-results\` artifact"
+            row "5. Report to Linear" cve-to-linear "demo-baseline-v1 only"
+            row "6. Version the images" tag "${VERSION:-no new images}"
+            row "7. Launch" launch "$mode"
+            row "8. Test" test "verification suite, merge bar ${MIN_PASS_RATE:-90}%"
+            row "9. Promote and release" release "demo-baseline-v1 only"
+            row "9. Ready to merge" ready-to-merge "pull requests only"
+          } >> "$GITHUB_STEP_SUMMARY"
