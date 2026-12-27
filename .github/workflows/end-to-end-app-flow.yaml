@@ -37,6 +37,10 @@ on:
         description: Environment lifetime in minutes before Torque ends it
         type: string
         default: "120"
+      base_ref:
+        description: Commit to compare with (the flow sets this after merging a pull request)
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -54,11 +58,11 @@ jobs:
       pull-requests: write # ready-to-merge comment and label
       issues: write # the label
       security-events: read # code scanning alerts for Linear
-      actions: read # test results between jobs
-    uses: knadendla/demo-todo-items/.github/workflows/app-flow.yml@80db9f1ff02933e609bb0ecaa484394a9cb7eee5 # feat/shared-app-flow
+      actions: write # test results between jobs; start the baseline run after a merge
+    uses: knadendla/demo-todo-items/.github/workflows/app-flow.yml@8ae274fb893318d7d6e5b3d6257ffb4d7ce08468 # feat/shared-app-flow
     secrets: inherit
     with:
-      tools_ref: 80db9f1ff02933e609bb0ecaa484394a9cb7eee5
+      tools_ref: 8ae274fb893318d7d6e5b3d6257ffb4d7ce08468
       # what is specific to this app
       app: retail-store-sample-app
       env_prefix: retail
@@ -75,6 +79,7 @@ jobs:
       keep_environments: ${{ vars.KEEP_ENVIRONMENTS }}
       ready_to_merge_label: ${{ vars.READY_TO_MERGE_LABEL }}
       cve_fail_severity: ${{ vars.CVE_FAIL_SEVERITY }}
+      auto_merge: ${{ vars.AUTO_MERGE != 'false' }}
       # manual-run options (defaults on push and pull request)
       rebuild_all: ${{ inputs.rebuild_all || false }}
       keep_environment: ${{ inputs.keep_environment || false }}
@@ -82,3 +87,4 @@ jobs:
       test_types: ${{ inputs.test_types || 'both' }}
       compare_with_baseline: ${{ inputs.compare_with_baseline || false }}
       duration: ${{ inputs.duration || '120' }}
+      base_ref: ${{ inputs.base_ref || '' }}
