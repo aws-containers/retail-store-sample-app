@@ -25,7 +25,11 @@ update can change one service's tag and redeploy only that service.
 
 ## The end-to-end app flow
 
-`.github/workflows/end-to-end-app-flow.yaml` (**End-to-end app flow** in the Actions tab) runs the same
+`.github/workflows/end-to-end-app-flow.yaml` (**End-to-end app flow** in the Actions tab) holds this app's
+settings and calls the shared flow
+[`demo-todo-items/.github/workflows/app-flow.yml`](https://github.com/knadendla/demo-todo-items/blob/main/.github/workflows/app-flow.yml),
+which every app repo uses, so the stages and their scripts (`scripts/flow/` there) are maintained in one
+place. Jobs show as `Flow / <stage>`. It runs the same
 stages on every push to `demo-baseline-v1` and on every pull request from a new branch:
 
 | Stage               | What happens                                                                           |
@@ -44,7 +48,7 @@ stages on every push to `demo-baseline-v1` and on every pull request from a new 
 
 Every environment deploys the **latest version of each component**: the ones the branch changed at
 this run's version, every other one at `:baseline`, which is the newest release that included it.
-`.github/scripts/deploy-versions.sh` prints that list (run summary and PR comment).
+The shared `deploy-versions.sh` prints that list (run summary and PR comment).
 
 **Until Torque is connected** (`TORQUE_SPACE` unset), Launch and Test are placeholders: Launch lists
 the versions and prints the blueprint and inputs it would start, and Test records a simulated pass,
@@ -53,7 +57,7 @@ test for real.
 
 ## Workflow
 
-1. `.github/scripts/plan-builds.sh` compares the branch with its base and
+1. The shared `plan-builds.sh` compares the branch with its base and
    builds only the services listed in `.github/scripts/components.txt` whose sources
    changed, plus any service that has no baseline image yet.
 2. Pushes to `demo-baseline-v1` also tag what they build as `baseline`. Pull
