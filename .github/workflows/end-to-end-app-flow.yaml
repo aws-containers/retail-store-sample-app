@@ -59,10 +59,10 @@ jobs:
       issues: write # the label
       security-events: read # code scanning alerts for Linear
       actions: write # test results between jobs; start the baseline run after a merge
-    uses: knadendla/demo-todo-items/.github/workflows/app-flow.yml@8ae274fb893318d7d6e5b3d6257ffb4d7ce08468 # feat/shared-app-flow
+    uses: knadendla/demo-todo-items/.github/workflows/app-flow.yml@f77965bc500184dac2c53be6b15149299176d83d # feat/shared-app-flow
     secrets: inherit
     with:
-      tools_ref: 8ae274fb893318d7d6e5b3d6257ffb4d7ce08468
+      tools_ref: f77965bc500184dac2c53be6b15149299176d83d
       # what is specific to this app
       app: retail-store-sample-app
       env_prefix: retail
@@ -79,6 +79,8 @@ jobs:
       keep_environments: ${{ vars.KEEP_ENVIRONMENTS }}
       ready_to_merge_label: ${{ vars.READY_TO_MERGE_LABEL }}
       cve_fail_severity: ${{ vars.CVE_FAIL_SEVERITY }}
+      cve_fail_mode: ${{ vars.CVE_FAIL_MODE }}
+      linear_max_open: ${{ vars.LINEAR_MAX_OPEN }}
       auto_merge: ${{ vars.AUTO_MERGE != 'false' }}
       # manual-run options (defaults on push and pull request)
       rebuild_all: ${{ inputs.rebuild_all || false }}
