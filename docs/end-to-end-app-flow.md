@@ -25,90 +25,41 @@ update can change one service's tag and redeploy only that service.
 
 ## The end-to-end app flow
 
-`.github/workflows/end-to-end-app-flow.yaml` (**End-to-end app flow** in the Actions tab) holds this app's
-settings and calls the shared flow
-[`demo-todo-items/.github/workflows/app-flow.yml`](https://github.com/knadendla/demo-todo-items/blob/main/.github/workflows/app-flow.yml),
-which every app repo uses, so the stages and their scripts (`scripts/flow/` there) are maintained in one
-place. Jobs show as `Flow / <stage>`. It runs the same
-stages on every push to `demo-baseline-v1` and on every pull request from a new branch:
+`.github/workflows/end-to-end-app-flow.yaml` (**End-to-end app flow** in the Actions tab) runs on
+every push to `demo-baseline-v1` and every pull request. It holds only this app's settings and calls
+the shared flow that every app repo uses,
+[`demo-todo-items/.github/workflows/app-flow.yml`](https://github.com/knadendla/demo-todo-items/blob/main/.github/workflows/app-flow.yml).
+**How the flow works** (stages, automatic merge or approval hold, CVE gate, Linear check, every
+setting) **is in [`demo-todo-items/docs/app-flow.md`](https://github.com/knadendla/demo-todo-items/blob/main/docs/app-flow.md).**
 
-| Stage               | What happens                                                                           |
-| ------------------- | -------------------------------------------------------------------------------------- |
-| Plan                | which components changed since the base (all with `rebuild_all`)                       |
-| Unit tests          | per changed component (`.github/scripts/unit-tests.sh`); a failure stops the flow      |
-| Build and store     | image per changed component, pushed to GHCR                                            |
-| CVE scan            | one job per component: `CVE scan (ui)`, …; Trivy report in `cve-<component>`           |
-| Version the images  | `v<date>-<run>` on `demo-baseline-v1`, `rc-b<run>-<sha>` on pull requests              |
-| Launch              | Torque starts the environment from this branch and hands its URL to Test               |
-| Test                | verification suite against that URL, scored against `MIN_PASS_RATE` (90%)              |
-| Report to Linear    | after Test, `demo-baseline-v1` only: one job per component, plus one for GitHub alerts |
-| Promote and release | `demo-baseline-v1` only: images become `:baseline`, GitHub Release created             |
-| Ready to merge      | pull requests only: comment with URL, versions and results; label; merge gate          |
-| Flow summary        | always: one table on the run page with every stage and its result                      |
+In short: Plan → Unit tests → Build and store → CVE scan → Version → Launch → Test, then on
+`demo-baseline-v1` Report to Linear and Promote and release, and on a pull request Ready to merge,
+which merges it automatically when the tests met the bar or holds it for approval when they did not.
+Jobs show as `Flow / <stage>`.
 
-Every environment deploys the **latest version of each component**: the ones the branch changed at
-this run's version, every other one at `:baseline`, which is the newest release that included it.
-The shared `deploy-versions.sh` prints that list (run summary and PR comment).
+## What is specific to this app
 
-**Until Torque is connected** (`TORQUE_SPACE` unset), Launch and Test are placeholders: Launch lists
-the versions and prints the blueprint and inputs it would start, and Test records a simulated pass,
-so the whole flow runs green end to end. Set the Torque settings below and the same jobs deploy and
-test for real.
+| Where                                     | What                                                                                           |
+| ----------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `.github/scripts/components.txt`          | the five components: ui, cart, catalog, checkout, orders                                       |
+| `.github/scripts/unit-tests.sh`           | unit tests per component: Java (Maven) for ui, cart and orders; catalog and checkout have none |
+| `blueprints/retail-store-sample-app.yaml` | the Torque blueprint above; `blueprints/scripts/get-service-url.sh` finds the store URL        |
+| `env_prefix: retail`                      | Torque environments are named `retail-<build>-<variant>`                                       |
+| `image_template`                          | images are `ghcr.io/knadendla/retail-store-sample-app/retail-store-sample-<component>:<tag>`   |
+| `extra_tests_command`                     | full-scope runs (`test_scope: all`) also run this repo's Cypress suite in `src/e2e`            |
 
-## Workflow
+Repository variables set today: `CVE_FAIL_SEVERITY=CRITICAL,HIGH` and `CVE_FAIL_MODE=new`, so a
+build breaks when it brings a fixable critical or high CVE that the component's Linear issue does
+not list yet. The `merge-approval` environment's reviewer approves held pull requests.
 
-1. The shared `plan-builds.sh` compares the branch with its base and
-   builds only the services listed in `.github/scripts/components.txt` whose sources
-   changed, plus any service that has no baseline image yet.
-2. Pushes to `demo-baseline-v1` also tag what they build as `baseline`. Pull
-   requests deploy their own images for the services they changed and the
-   baseline images for everything else.
-3. The workflow starts the environment, smoke tests the UI and runs the
-   Cypress e2e suite in `src/e2e`. The environment stays up until Torque ends it after
-   `duration` minutes; set `KEEP_ENVIRONMENTS=false`, or untick `keep_environment` on a manual
-   run, to end it right after the tests.
-4. On a manual run, tick `compare_with_baseline` to also start a second
-   environment that runs only baseline images. Both environments get the same
-   tests, and the run summary lists each one's URL and result side by side.
-5. Tests come from the shared suite in
-   [`knadendla/demo-verification-suite/env-tests`](https://github.com/knadendla/demo-verification-suite/tree/main/env-tests):
-   Playwright UI tests for the storefront and API tests per backend component,
-   run for the components the branch changed. Manual runs can set
-   `test_scope` (`changed` or `all`) and `test_types` (`both`, `ui` or `api`).
-   A full-scope run also runs the repo's own e2e suite. Each environment's
-   Playwright report is uploaded as an `env-tests-*` artifact.
-6. Pull requests that meet the merge bar get the `ready-to-merge` label (rename it with
-   `READY_TO_MERGE_LABEL`) and lose it when they stop meeting it.
+## One-time setup for Torque
 
-## One-time setup
+- In Torque, connect this repository to a space under **Automation > Repositories** with the name
+  `retail-store-sample-app`, and make sure a Kubernetes agent is attached to the space.
+- In GitHub, set secret `TORQUE_TOKEN` and variables `TORQUE_SPACE` and `TORQUE_AGENT`. Until then
+  Launch and Test are placeholders and pull requests wait for approval.
 
-- In Torque, connect this repository to a space under
-  **Automation > Repositories** with the name `retail-store-sample-app`, and
-  make sure a Kubernetes agent is attached to the space.
-- In GitHub, add these settings to the repository:
-
-| Kind     | Name                    | Value                                                                   |
-| -------- | ----------------------- | ----------------------------------------------------------------------- |
-| Secret   | `TORQUE_TOKEN`          | Torque long-term API token                                              |
-| Secret   | `LINEAR_API_KEY`        | Optional, Linear API key: security findings become Linear issues        |
-| Secret   | `SECURITY_ALERTS_TOKEN` | Optional, token that reads Dependabot and secret scanning alerts        |
-| Variable | `TORQUE_SPACE`          | Torque space name                                                       |
-| Variable | `TORQUE_AGENT`          | Torque Kubernetes agent name                                            |
-| Variable | `TORQUE_REPOSITORY`     | Optional, repository name in Torque if not the default                  |
-| Variable | `TORQUE_HOSTNAME`       | Optional, Torque host if not `portal.qtorque.io`                        |
-| Variable | `MIN_PASS_RATE`         | Optional, % of environment tests that must pass to merge (default `90`) |
-| Variable | `KEEP_ENVIRONMENTS`     | Optional, `false` ends environments right after the tests               |
-| Variable | `READY_TO_MERGE_LABEL`  | Optional, label for PRs that pass (default `ready-to-merge`)            |
-| Variable | `ENV_TESTS_REF`         | Optional, branch or tag of the test suite (default `main`)              |
-
-The cluster pulls images with the deploy job's own `GITHUB_TOKEN`, which is
-limited to this repository's packages and expires when the job ends, so no
-long-lived registry token is stored anywhere. If the GHCR packages are public,
-the pull secret is not needed at all.
-
-Images are built and pushed even without Torque; deploying, testing and
-ending the environment are skipped while `TORQUE_SPACE` is unset. Run it once on
-`demo-baseline-v1` (push or manual run) to publish the baseline images.
-
-The cluster must be able to provision `LoadBalancer` services so the runner
-can reach the store; the environment's `app_url` output holds the address.
+The cluster pulls images with the deploy job's own `GITHUB_TOKEN`, which is limited to this
+repository's packages and expires when the job ends, so no long-lived registry token is stored. It
+must be able to provision `LoadBalancer` services so the runner can reach the store; the
+environment's `app_url` output holds the address.
