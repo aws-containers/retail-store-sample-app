@@ -2,7 +2,7 @@
 
 `blueprints/retail-store-sample-app.yaml` is a [Quali Torque](https://docs.qtorque.io)
 blueprint that deploys the retail store sample into its own Kubernetes
-namespace. `.github/workflows/torque-ephemeral.yaml` uses it to test pull
+namespace. `.github/workflows/end-to-end-app-flow.yaml` uses it to test pull
 requests against a real running environment.
 
 ## Blueprint flow
@@ -25,7 +25,7 @@ update can change one service's tag and redeploy only that service.
 
 ## The end-to-end app flow
 
-`.github/workflows/torque-ephemeral.yaml` (**End-to-end app flow** in the Actions tab) runs the same
+`.github/workflows/end-to-end-app-flow.yaml` (**End-to-end app flow** in the Actions tab) runs the same
 stages on every push to `demo-baseline-v1` and on every pull request from a new branch:
 
 | Stage               | What happens                                                                      |

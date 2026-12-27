@@ -4,7 +4,7 @@ name: Security findings to Linear
 # keep this repo's GitHub security alerts in its Linear project (team KIS, project
 # retail-store-sample-app): Dependabot alerts -> DEP-* issues (one per manifest), code scanning alerts ->
 # CODE-* (one per component), secret scanning alerts -> SECRET-* (link only, never the secret).
-# Issues close when the scan or GitHub shows nothing open. torque-ephemeral also reports when it
+# Issues close when the scan or GitHub shows nothing open. end-to-end-app-flow also reports when it
 # builds new baseline images.
 #
 # Needs secret LINEAR_API_KEY, and for Dependabot and secret scanning alerts SECURITY_ALERTS_TOKEN
