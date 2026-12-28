@@ -1,5 +1,5 @@
 # Gates of the end-to-end app flow: the checks that can stop a change.
-# How they work: https://github.com/knadendla/demo-todo-items/blob/main/docs/app-flow.md#gates
+# How they work: https://github.com/knadendla/my-release-workflows/blob/main/docs/app-flow.md#gates
 #
 # on_fail:  block = cannot merge (pull request) / not released (demo-baseline-v1)
 #           hold  = a pull request waits for approval on merge-approval, then merges

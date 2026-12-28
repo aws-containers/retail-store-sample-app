@@ -28,14 +28,16 @@ update can change one service's tag and redeploy only that service.
 `.github/workflows/end-to-end-app-flow.yaml` (**End-to-end app flow** in the Actions tab) runs on
 every push to `demo-baseline-v1` and every pull request. It holds only this app's settings and calls
 the shared flow that every app repo uses,
-[`demo-todo-items/.github/workflows/app-flow.yml`](https://github.com/knadendla/demo-todo-items/blob/main/.github/workflows/app-flow.yml).
+[`my-release-workflows/.github/workflows/app-flow.yml`](https://github.com/knadendla/my-release-workflows/blob/main/.github/workflows/app-flow.yml).
 **How the flow works** (stages, automatic merge or approval hold, CVE gate, Linear check, every
-setting) **is in [`demo-todo-items/docs/app-flow.md`](https://github.com/knadendla/demo-todo-items/blob/main/docs/app-flow.md).**
+setting) **is in [`my-release-workflows/docs/app-flow.md`](https://github.com/knadendla/my-release-workflows/blob/main/docs/app-flow.md).**
 
-In short: Plan → Unit tests → Build and store → CVE scan → Version → Launch → Test, then on
-`demo-baseline-v1` Report to Linear and Promote and release, and on a pull request Ready to merge,
-which merges it automatically when the tests met the bar or holds it for approval when they did not.
-Jobs show as `Flow / <stage>`.
+In short: 1. Plan → 2. Unit tests → 3. Build and store → 4. CVE scan → 5. Version → 6. Report to
+Linear → 7. Launch → 8. Gates → 9. Finish: on `demo-baseline-v1` a release, on a pull request Ready
+to merge, which merges it automatically when the gates passed or holds it for approval when they did
+not. `app-flow.yml` is the master; each stage is its own module (`flow-<stage>.yml`) in the same repo,
+taken from the commit this app pins. Jobs show as `Flow / <stage> / <job>`; the check to require for
+merging is `Flow / 9. Finish: merge / ready to merge`.
 
 ## What is specific to this app
 
