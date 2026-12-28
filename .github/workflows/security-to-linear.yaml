@@ -28,7 +28,7 @@ jobs:
     permissions:
       contents: read
       security-events: read # code scanning alerts
-    uses: knadendla/my-release-workflows/.github/workflows/report-cves-to-linear.yml@64f3cc193bfb882e1c614505ed4b7c75e7746d32 # feat/modular-flow
+    uses: knadendla/my-release-workflows/.github/workflows/report-cves-to-linear.yml@main
     with:
       repo: retail-store-sample-app
       artifact: ""

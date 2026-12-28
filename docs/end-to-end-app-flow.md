@@ -36,7 +36,7 @@ In short: 1. Plan → 2. Unit tests → 3. Build and store → 4. CVE scan → 5
 Linear → 7. Launch → 8. Gates → 9. Finish: on `demo-baseline-v1` a release, on a pull request Ready
 to merge, which merges it automatically when the gates passed or holds it for approval when they did
 not. `app-flow.yml` is the master; each stage is its own module (`flow-<stage>.yml`) in the same repo,
-taken from the commit this app pins. Jobs show as `Flow / <stage> / <job>`; the check to require for
+taken from its `main` branch (the app calls `app-flow.yml@main`). Jobs show as `Flow / <stage> / <job>`; the check to require for
 merging is `Flow / 9. Finish: merge / ready to merge`.
 
 ## What is specific to this app
