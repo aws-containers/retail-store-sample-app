@@ -1,0 +1,6 @@
+# <name> <source paths> <image> <blueprint input>
+ui        src/ui/        ui        ui_tag
+cart      src/cart/      cart      cart_tag
+catalog   src/catalog/   catalog   catalog_tag
+checkout  src/checkout/  checkout  checkout_tag
+orders    src/orders/    orders    orders_tag
