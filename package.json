@@ -15,20 +15,24 @@
     "oss/attribution"
   ],
   "devDependencies": {
-    "@nx-extensions/helm": "^1.0.0",
-    "@nx-go/nx-go": "^3.3.1",
-    "@nx-tools/nx-container": "^6.2.0",
-    "@nx/devkit": "20.8.2",
-    "@nx/js": "^20.3.1",
+    "@nx-extensions/helm": "^2.0.1",
+    "@nx-go/nx-go": "^24.0.0",
+    "@nx-tools/nx-container": "^7.4.1",
+    "@nx/devkit": "24.2.1",
+    "@nx/js": "24.2.1",
     "@prettier/plugin-xml": "^3.4.1",
     "@swc/helpers": "^0.5.15",
     "dotenv": "^16.4.7",
     "lefthook": "^2.1.6",
-    "nx": "20.8.2",
+    "nx": "24.2.1",
     "prettier": "^3.3.2",
     "prettier-plugin-java": "2.8.1",
-    "tslib": "^2.8.1",
-    "typescript-eslint": "^8.20.0"
+    "tslib": "^2.9.1",
+    "typescript-eslint": "^8.79.0"
+  },
+  "resolutions": {
+    "lodash": "^4.18.1",
+    "lodash-es": "^4.18.1"
   },
   "packageManager": "yarn@4.11.0"
 }

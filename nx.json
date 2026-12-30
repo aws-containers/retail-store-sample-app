@@ -70,11 +70,9 @@
         "chartFolder": "{projectRoot}/chart",
         "outputFolder": "{workspaceRoot}/dist/charts/{projectName}",
         "push": false,
-        "dependencies": {
-          "update": true,
-          "build": true,
-          "repositories": []
-        }
+        "updateDependencies": true,
+        "buildDependencies": true,
+        "repositories": []
       }
     }
   },
