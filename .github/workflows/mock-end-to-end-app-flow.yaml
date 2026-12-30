@@ -1,0 +1,34 @@
+name: Mock end-to-end app flow
+
+# A mock of end-to-end-app-flow.yaml: the shared flow's stages, in order and per component
+# (.github/scripts/components.txt), with nothing built, scanned, deployed, merged or released, and
+# nothing written to Linear. The CVE scan writes mock reports and Report to Linear runs the real
+# Linear sync into a mock Linear kept between runs; its board is in the run's summary.
+# The stages live in knadendla/my-release-workflows/.github/workflows/mock-app-flow.yml.
+#
+# Try: run it once (everything is new), then again with fixed_cves set (they are recorded as fixed),
+# then again without (they are back). reset_linear starts over.
+
+on:
+  workflow_dispatch:
+    inputs:
+      fixed_cves:
+        description: CVE IDs the mock scan no longer finds, as if fixed (e.g. CVE-2026-118028)
+        type: string
+        default: ""
+      reset_linear:
+        description: Start from an empty mock Linear
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  flow:
+    name: Mock flow
+    uses: knadendla/my-release-workflows/.github/workflows/mock-app-flow.yml@main
+    with:
+      app: retail-store-sample-app
+      fixed_cves: ${{ inputs.fixed_cves }}
+      reset_linear: ${{ inputs.reset_linear }}
