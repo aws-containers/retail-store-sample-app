@@ -60,14 +60,16 @@ jobs:
       issues: write # the label
       security-events: read # code scanning alerts for Linear
       actions: write # test results between jobs; start the baseline run after a merge
-    uses: knadendla/my-release-workflows/.github/workflows/app-flow.yml@main
+    uses: knadendla/my-release-workflows/.github/workflows/app-flow.yml@feat/kind-environment
     secrets: inherit
     with:
       # what is specific to this app
       app: retail-store-sample-app
       env_prefix: retail
       image_template: "/retail-store-sample-{image}:{tag}"
-      extra_tests_command: bash src/e2e/scripts/run-docker.sh "$APP_URL"
+      # while Torque is not connected, every test gate deploys the app to its own kind cluster
+      kind_deploy_script: .github/scripts/deploy-kind.sh
+      extra_tests_command: bash src/e2e/scripts/run-docker.sh -n "${DOCKER_NETWORK:-bridge}" "$APP_URL"
       # settings from this repository's variables
       torque_space: ${{ vars.TORQUE_SPACE }}
       torque_agent: ${{ vars.TORQUE_AGENT }}
