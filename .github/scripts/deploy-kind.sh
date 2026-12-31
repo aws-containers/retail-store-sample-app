@@ -50,9 +50,11 @@ if ! command -v helmfile > /dev/null; then
     | sudo tar -xz -C /usr/local/bin helmfile
 fi
 
-# 3. Deploy every component; sync needs no helm-diff plugin
+# 3. Deploy every component; sync needs no helm-diff plugin. The helmfile templates read
+#    IMAGE_REPOSITORY as an image override, so hide the flow's GHCR repository from them: the images
+#    were loaded under the charts' default names above.
 log "Deploying with src/app/helmfile.yaml"
-IMAGE_TAG="$local_tag" NODE_PORT="$node_port" \
+env -u IMAGE_REPOSITORY IMAGE_TAG="$local_tag" NODE_PORT="$node_port" \
   helmfile sync -f "$root/src/app/helmfile.yaml" --wait >&2
 kubectl wait --for=condition=Ready pod -l app.kubernetes.io/owner=retail-store-sample --timeout 300s >&2
 
