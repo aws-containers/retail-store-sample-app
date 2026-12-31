@@ -41,14 +41,15 @@ merging is `Flow / 9. Finish: merge / ready to merge`.
 
 ## What is specific to this app
 
-| Where                                     | What                                                                                           |
-| ----------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `.github/scripts/components.txt`          | the five components: ui, cart, catalog, checkout, orders                                       |
-| `.github/scripts/unit-tests.sh`           | unit tests per component: Java (Maven) for ui, cart and orders; catalog and checkout have none |
-| `blueprints/retail-store-sample-app.yaml` | the Torque blueprint above; `blueprints/scripts/get-service-url.sh` finds the store URL        |
-| `env_prefix: retail`                      | Torque environments are named `retail-<build>-<variant>`                                       |
-| `image_template`                          | images are `ghcr.io/knadendla/retail-store-sample-app/retail-store-sample-<component>:<tag>`   |
-| `extra_tests_command`                     | full-scope runs (`test_scope: all`) also run this repo's Cypress suite in `src/e2e`            |
+| Where                                     | What                                                                                                                                                                                         |
+| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `.github/scripts/components.txt`          | the five components: ui, cart, catalog, checkout, orders                                                                                                                                     |
+| `.github/scripts/unit-tests.sh`           | unit tests per component: Java (Maven) for ui, cart and orders; catalog and checkout have none                                                                                               |
+| `blueprints/retail-store-sample-app.yaml` | the Torque blueprint above; `blueprints/scripts/get-service-url.sh` finds the store URL                                                                                                      |
+| `env_prefix: retail`                      | Torque environments are named `retail-<build>-<variant>`                                                                                                                                     |
+| `image_template`                          | images are `ghcr.io/knadendla/retail-store-sample-app/retail-store-sample-<component>:<tag>`                                                                                                 |
+| `kind_deploy_script`                      | while Torque is not connected, `.github/scripts/deploy-kind.sh` deploys the app into a kind cluster in each test gate (the upstream `e2e-test.yml` method), so UI and API tests run for real |
+| `extra_tests_command`                     | full-scope runs (`test_scope: all`) also run this repo's Cypress suite in `src/e2e`                                                                                                          |
 
 Repository variables set today: `CVE_FAIL_SEVERITY=CRITICAL,HIGH` and `CVE_FAIL_MODE=new`, so a
 build breaks when it brings a fixable critical or high CVE that the component's Linear issue does
@@ -59,7 +60,9 @@ not list yet. The `merge-approval` environment's reviewer approves held pull req
 - In Torque, connect this repository to a space under **Automation > Repositories** with the name
   `retail-store-sample-app`, and make sure a Kubernetes agent is attached to the space.
 - In GitHub, set secret `TORQUE_TOKEN` and variables `TORQUE_SPACE` and `TORQUE_AGENT`. Until then
-  Launch and Test are placeholders and pull requests wait for approval.
+  each test gate runs against a kind cluster in its own job (`.github/scripts/deploy-kind.sh`): the
+  tests are real, but nobody can open the environment by hand. Setting `TORQUE_SPACE` switches the
+  flow to Torque; the kind script is then ignored.
 
 The cluster pulls images with the deploy job's own `GITHUB_TOKEN`, which is limited to this
 repository's packages and expires when the job ends, so no long-lived registry token is stored. It
