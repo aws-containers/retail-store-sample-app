@@ -9,10 +9,12 @@
 gates:
   # No new security issues while the old ones are fixed: what Linear already tracks is known work.
   - name: New CVEs
-    kind: new-cves # in each CVE scan job: a fixable CVE that the component's Linear issue does not list
+    kind: new-cves # checked in each CVE scan job, decided here in stage 8: a fixable CVE the component's Linear issue does not list
     severity: CRITICAL,HIGH
     mode: new # new = only CVEs Linear does not track yet; any = every fixable CVE
-    on_fail: block
+    # warn for the first run after Linear was emptied (2026-12-31), so the baseline is recorded and
+    # released; switch back to block once Linear holds the baseline's CVEs.
+    on_fail: warn
 
   - name: New vulnerable dependencies
     kind: new-dependency-vulns # dependencies the change adds that have known vulnerabilities
