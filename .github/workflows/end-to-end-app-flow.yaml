@@ -60,7 +60,7 @@ jobs:
       issues: write # the label
       security-events: read # code scanning alerts for Linear
       actions: write # test results between jobs; start the baseline run after a merge
-    uses: knadendla/my-release-workflows/.github/workflows/app-flow.yml@feat/scan-then-gate
+    uses: knadendla/my-release-workflows/.github/workflows/app-flow.yml@main
     secrets: inherit
     with:
       # what is specific to this app
