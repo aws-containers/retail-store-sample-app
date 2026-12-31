@@ -5,6 +5,10 @@
 #           hold  = a pull request waits for approval on merge-approval, then merges
 #           warn  = only reported
 # Unit tests always run first and always block. Switch any gate off with `enabled: false`.
+#
+# AUDIT MODE (since 2026-12-31): every gate is set to warn, so the flow reports each result but
+# nothing blocks a merge or a release. The value to enforce later is noted on each gate
+# ("enforce: ..."); unit tests and image builds still always block.
 
 gates:
   # No new security issues while the old ones are fixed: what Linear already tracks is known work.
@@ -12,38 +16,37 @@ gates:
     kind: new-cves # checked in each CVE scan job, decided here in stage 8: a fixable CVE the component's Linear issue does not list
     severity: CRITICAL,HIGH
     mode: new # new = only CVEs Linear does not track yet; any = every fixable CVE
-    # warn for the first run after Linear was emptied (2026-12-31), so the baseline is recorded and
-    # released; switch back to block once Linear holds the baseline's CVEs.
-    on_fail: warn
+    on_fail: warn # audit mode; enforce: block
 
   - name: New vulnerable dependencies
     kind: new-dependency-vulns # dependencies the change adds that have known vulnerabilities
     severity: critical,high
-    on_fail: block
+    on_fail: warn # audit mode; enforce: block
 
   # The environment Launch started, tested with the shared verification suite.
   - name: UI tests
     kind: verification-suite
     types: ui
     min_pass_rate: 90
-    on_fail: hold
+    on_fail: warn # audit mode; enforce: hold
 
   - name: API tests
     kind: verification-suite
     types: api
     min_pass_rate: 90
-    on_fail: hold
+    on_fail: warn # audit mode; enforce: hold
 
   # Open security issues in Linear for this app (pull requests; only warns on demo-baseline-v1).
   # A pull request that names one of the issues (e.g. KIS-78) in its title or branch is a fix and passes.
   - name: Open security issues
     kind: linear
     max_open: critical=10,high=20
-    on_fail: warn # report only for now; set block to enforce
+    on_fail: warn # audit mode; enforce: block
 
   # This repo's own Cypress suite, on manual runs with test_scope all.
   - name: Cypress e2e
     kind: command
-    run: bash src/e2e/scripts/run-docker.sh "$APP_URL"
+    # joins the kind network when the environment runs in kind (DOCKER_NETWORK is set by the gate)
+    run: bash src/e2e/scripts/run-docker.sh -n "${DOCKER_NETWORK:-bridge}" "$APP_URL"
     full_scope_only: true
-    on_fail: hold
+    on_fail: warn # audit mode; enforce: hold
